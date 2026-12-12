@@ -8,7 +8,8 @@ def index():
 # customer
 def customer_view():
     return render_template("index.html")
-
+def customer_process():
+    return render_template("index.html")
 # cashier
 
 
