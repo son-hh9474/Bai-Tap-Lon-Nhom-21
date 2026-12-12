@@ -6,9 +6,7 @@ def index():
     return render_template("index.html")
 
 # customer
-@app.route("/customer")
-def customer_view():
-    return render_template("index.html")
+
 
 # cashier
 
