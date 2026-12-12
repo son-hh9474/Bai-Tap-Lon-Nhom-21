@@ -1,0 +1,139 @@
+from datetime import datetime
+from sqlalchemy import Column, Boolean, Integer, String, Text, Enum, Double, ForeignKey, Time, DateTime
+from sqlalchemy.orm import relationship
+from kapp import db, app
+from enum import Enum as PyEnum
+
+class TypeUserEnum(PyEnum):
+    MANAGER = 1
+    CASHIER = 2
+    CUSTOMER = 3
+
+class TypeServiceEnum(PyEnum):
+    FOOD = 1
+    DRINKS = 2
+
+class UnitServiceEnum(PyEnum):
+    BAR = 1
+    BOTTLE = 2
+    CUP = 3
+    GLASS = 4
+    PIECE = 5
+    BOX = 6
+    PLATE = 7
+
+class BaseModel(db.Model):
+    __abstract__ = True
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+
+class User(BaseModel):
+    __tablename__ = "User"
+
+    full_name = Column(String(100), nullable=False)
+    email = Column(String(100), nullable=False, unique=True)
+    user_role = Column(Enum(TypeUserEnum), nullable=False, default=TypeUserEnum.CUSTOMER)
+    is_active = Column(Boolean, default=True, nullable=False)
+    password = Column(String(100), nullable=False)
+
+    otp_codes = relationship("OTPCode", backref="user", lazy=True)
+    room_orders = relationship("RoomOrder", backref="user", lazy=True)
+    bills = relationship("Bill", backref="cashier", lazy=True)
+
+    def __str__(self):
+        return self.full_name
+
+class OTPCode(BaseModel):
+    __tablename__ = "OTPCode"
+
+    code = Column(String(10), nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    is_used = Column(Boolean, nullable=False, default=False)
+
+    user_id = Column(Integer, ForeignKey('User.id'), nullable=False)
+
+class Room(BaseModel):
+    __tablename__ = "Room"
+
+    room_code = Column(String(100), nullable=False, unique=True)
+    description = Column(Text)
+    capacity = Column(Integer, nullable=False)
+    price_per_hour = Column(Double, nullable=False)
+    is_active = Column(Boolean, nullable=False, default=True)
+    image = Column(String(255), nullable=False)
+
+    room_orders = relationship("RoomOrder", backref="room", lazy=True)
+
+    def __str__(self):
+        return self.room_code
+
+class RoomOrder(BaseModel):
+    __tablename__ = "RoomOrder"
+
+    start_time = Column(DateTime, nullable=False)
+    end_time = Column(DateTime, nullable=False)
+    number_of_people = Column(Integer, nullable=False)
+    create_order_time = Column(DateTime, nullable=False, default=datetime.now)
+    price_per_hour = Column(Double, nullable=False, default=0)
+
+    room_id = Column(Integer, ForeignKey("Room.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey('User.id'), nullable=False)
+    bill = relationship("Bill", backref="room_order", uselist=False, lazy=True)
+    order_services = relationship("OrderServices", backref="room_order", lazy=True)
+
+
+class Bill(BaseModel):
+    __tablename__ = "Bill"
+
+    bill_code = Column(String(100), nullable=False, unique=True)
+    paid_at = Column(DateTime, nullable=False)
+    hour_amount = Column(Double, nullable=False, default=0)
+    service_amount = Column(Double, nullable=False, default=0)
+    discount_amount = Column(Double, nullable=False, default=0)
+    vat_amount = Column(Double, nullable=False, default=0)
+    discount_percent = Column(Double, nullable=False, default=0)
+    vat_percent = Column(Double, nullable=False, default=0)
+
+    room_order_id = Column(Integer, ForeignKey("RoomOrder.id"), nullable=False, unique=True)
+    cashier_id = Column(Integer, ForeignKey("User.id"), nullable=False)
+
+class Service(BaseModel):
+    __tablename__ = "Service"
+
+    service_code = Column(String(100), nullable=False, unique=True)
+    name_service = Column(String(100), nullable=False)
+    type_service = Column(Enum(TypeServiceEnum), nullable=False)
+    unit = Column(Enum(UnitServiceEnum), nullable=False)
+    price = Column(Double, nullable=False, default=0)
+    is_active = Column(Boolean, nullable=False, default=True)
+    image = Column(String(100), nullable=False)
+
+    order_services = relationship("OrderServices", backref="service", lazy=True)
+
+    def __str__(self):
+        return self.service_code
+
+class OrderServices(BaseModel):
+    __tablename__ = "OrderServices"
+
+    quantity = Column(Integer, nullable=False, default=1)
+    order_service_time = Column(DateTime, nullable=False, default=datetime.now)
+    unit_price = Column(Double, nullable=False, default=0)
+
+    service_id = Column(Integer, ForeignKey("Service.id"), nullable=False)
+    room_order_id = Column(Integer, ForeignKey("RoomOrder.id"), nullable=False)
+
+class Policy(BaseModel):
+    __tablename__ = "Policy"
+
+    vat_percent = Column(Double, nullable=False, default=0)
+    discount_percent = Column(Double, nullable=False, default=0)
+    number_orders_for_discount = Column(Integer, nullable=False, default=0)
+    updated_at = Column(DateTime, nullable=False, default=datetime.now)
+    time_open = Column(Time, nullable=False)
+    time_close = Column(Time, nullable=False)
+
+if __name__ == "__main__":
+    with app.app_context():
+        db.create_all()
+        # db.drop_all()
