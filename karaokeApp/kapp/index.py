@@ -19,4 +19,5 @@ def customer_process():
 
 if __name__ == '__main__':
     with app.app_context():
+        from admin import admin
         app.run(debug=True)

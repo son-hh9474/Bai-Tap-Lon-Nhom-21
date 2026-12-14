@@ -9,23 +9,31 @@ class TypeUserEnum(PyEnum):
     CASHIER = 2
     CUSTOMER = 3
 
-class TypeServiceEnum(PyEnum):
-    FOOD = 1
-    DRINKS = 2
-
-class UnitServiceEnum(PyEnum):
-    BAR = 1
-    BOTTLE = 2
-    CUP = 3
-    GLASS = 4
-    PIECE = 5
-    BOX = 6
-    PLATE = 7
-
 class BaseModel(db.Model):
     __abstract__ = True
 
     id = Column(Integer, primary_key=True, autoincrement=True)
+
+class TypeService(BaseModel):
+    __tablename__ = "TypeService"
+
+    name = Column(String(100), nullable=False, unique=True)
+
+    services = relationship("Service", backref="type_service", lazy=True)
+
+    def __str__(self):
+        return self.name
+
+class UnitService(BaseModel):
+    __tablename__ = "UnitService"
+
+    name = Column(String(100), nullable=False, unique=True)
+
+    services = relationship("Service", backref="unit_service", lazy=True)
+
+    def __str__(self):
+        return self.name
+
 
 class User(BaseModel):
     __tablename__ = "User"
@@ -102,13 +110,14 @@ class Service(BaseModel):
 
     service_code = Column(String(100), nullable=False, unique=True)
     name_service = Column(String(100), nullable=False)
-    type_service = Column(Enum(TypeServiceEnum), nullable=False)
-    unit = Column(Enum(UnitServiceEnum), nullable=False)
+
     price = Column(Double, nullable=False, default=0)
     is_active = Column(Boolean, nullable=False, default=True)
     image = Column(String(100), nullable=False)
 
     order_services = relationship("OrderServices", backref="service", lazy=True)
+    type_service_id = Column(Integer, ForeignKey("TypeService.id"), nullable=False)
+    unit_service_id = Column(Integer, ForeignKey("UnitService.id"), nullable=False)
 
     def __str__(self):
         return self.service_code
