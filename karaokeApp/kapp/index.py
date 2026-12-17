@@ -1,15 +1,10 @@
-from kapp import app
+from kapp import app, dao
 from flask import render_template
 
-@app.route("/")
-def index():
-    return render_template("index.html")
-
 # customer
+@app.route("/")
 def customer_view():
-    return render_template("index.html")
-def customer_process():
-    return render_template("index.html")
+    return render_template("customer/customer_booking.html", room_list=dao.load_room())
 # cashier
 
 
