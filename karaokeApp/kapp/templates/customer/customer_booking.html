@@ -31,7 +31,7 @@
 
 {% if room_list %}
 {% for r in room_list %}
-<div class="card mt-2 mb-2 overflow-hidden bg-light">
+<div class="card mt-2 mb-2 overflow-hidden bg-light border-2">
     <div class="card-body d-flex gap-3">
         <div class="flex-shrink-0 align-self-stretch" style="width: 130px">
             <img src="{{r.image}}"
@@ -47,8 +47,7 @@
                 </a>
             </h5>
             <p>Số lượng khách tối đa: {{r.capacity}}</p>
-            <p>Giá thuê: {{r.price_per_hour}}/giờ</p>
-            <p>Khung giờ có thể đặt: 8:00-12:00, 15:00-20:00</p>
+            <p>Giá thuê: {{"{:,.0f}".format(r.price_per_hour)}} đồng/giờ</p>
         </div>
 
     </div>
