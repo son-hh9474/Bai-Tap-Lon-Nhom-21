@@ -3,36 +3,35 @@
 {% block title %}Đặt phòng{% endblock %}
 
 {% block content %}
-<section class="p-3">
-    <h1 class="text-center mb-4">Đặt phòng</h1>
-    <form action="/action_page.php" class="d-flex gap-2 justify-content-center">
-        <div class="d-flex align-items-center gap-2">
-            <label for="booking-date" class="form-label text-nowrap">Ngày đặt phòng:</label>
-            <input type="date" class="form-control w-auto" id="booking-date"/>
-        </div>
-        <div class="d-flex align-items-center gap-2">
-            <label class="form-label text-nowrap">Khung giờ đặt:</label>
-            <select class="form-select">
-                <option>1</option>
-                <option>2</option>
-                <option>3</option>
-            </select>
-            <label class="form-label text-nowrap">-</label>
-            <select class="form-select">
-                <option>1</option>
-                <option>2</option>
-                <option>3</option>
-            </select>
-            <button type="submit" class="btn btn-primary text-nowrap">Tìm phòng</button>
-        </div>
-    </form>
-</section>
+
+<h1 class="text-center mb-4 mt-4">Đặt phòng</h1>
+<form action="/" class="d-flex gap-2 justify-content-center mb-4">
+    <div class="d-flex align-items-center gap-2">
+        <label for="booking-date" class="form-label text-nowrap">Ngày đặt phòng:</label>
+        <input type="date" class="form-control w-auto" id="booking-date"/>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <label class="form-label text-nowrap">Khung giờ đặt:</label>
+        <select class="form-select">
+            <option>1</option>
+            <option>2</option>
+            <option>3</option>
+        </select>
+        <label class="form-label text-nowrap">-</label>
+        <select class="form-select">
+            <option>1</option>
+            <option>2</option>
+            <option>3</option>
+        </select>
+        <button type="submit" class="btn btn-primary text-nowrap">Tìm phòng</button>
+    </div>
+</form>
 
 <h4>Danh sách các phòng có thể đặt:</h4>
 
 {% if room_list %}
 {% for r in room_list %}
-<div class="card mt-2 mb-2 overflow-hidden">
+<div class="card mt-2 mb-2 overflow-hidden bg-light">
     <div class="card-body d-flex gap-3">
         <div class="flex-shrink-0 align-self-stretch" style="width: 130px">
             <img src="{{r.image}}"
@@ -43,7 +42,7 @@
 
         <div>
             <h5>
-                <a href="#" class="text-dark">
+                <a href="/booking/room?id={{r.id}}" class="text-dark">
                     Phòng {{r.room_code}}
                 </a>
             </h5>
@@ -55,6 +54,33 @@
     </div>
 </div>
 {% endfor %}
+
+<ul class="pagination justify-content-center">
+    {% if page > 1 %}
+        <li class="page-item"><a class="page-link" href="?page={{page - 1}}">❰</a></li>
+        {% if page == pages and page - 1 > 1 %}
+            <li class="page-item"><a class="page-link" href="?page={{page - 2}}">{{page - 2}}</a></li>
+        {% endif %}
+        <li class="page-item"><a class="page-link" href="?page={{page - 1}}">{{page - 1}}</a></li>
+    {% else %}
+        <li class="page-item disabled"><a class="page-link">❰</a></li>
+    {% endif %}
+
+
+    <li class="page-item active"><a class="page-link">{{page}}</a></li>
+
+
+    {% if page < pages %}
+        <li class="page-item"><a class="page-link" href="?page={{page + 1}}">{{page + 1}}</a></li>
+        {% if page == 1 and page + 1 < pages %}
+            <li class="page-item"><a class="page-link" href="?page={{page + 2}}">{{page + 2}}</a></li>
+        {% endif %}
+        <li class="page-item"><a class="page-link" href="?page={{page + 1}}">❱</a></li>
+    {% else %}
+        <li class="page-item disabled"><a class="page-link">❱</a></li>
+    {% endif %}
+</ul>
+
 {% else %}
 <div class="container text-center">
     <img src="{{ url_for('static', filename='images/no-room.png') }}"
@@ -63,12 +89,4 @@
          style="max-width: 800px;">
 </div>
 {% endif %}
-
-<ul class="pagination justify-content-center">
-    <li class="page-item"><a class="page-link" href="#">«</a></li>
-    <li class="page-item"><a class="page-link" href="#">1</a></li>
-    <li class="page-item active"><a class="page-link" href="#">2</a></li>
-    <li class="page-item"><a class="page-link" href="#">3</a></li>
-    <li class="page-item"><a class="page-link" href="#">»</a></li>
-</ul>
 {% endblock %}
