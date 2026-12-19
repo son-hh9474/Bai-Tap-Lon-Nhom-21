@@ -1,7 +1,6 @@
 from math import ceil
-
 from kapp import app
-from models import Room
+from kapp.models import Room, RoomOrder, Policy
 
 # customer
 def load_room(booking_date=None, check_in=None, check_out=None, page=1):
@@ -18,10 +17,26 @@ def count_room():
 def get_room_by_id(id):
     return Room.query.get(int(id))
 
+
 # cashier
 
 
-# manager
+#manager
+def check_room_time_conflict(room_id, start_time, end_time, exclude_order_id=None):
+    query = RoomOrder.query.filter(
+        room_id == RoomOrder.room_id,
+        RoomOrder.start_time < end_time,
+        RoomOrder.end_time > start_time,
+    )
+
+    if exclude_order_id is not None:
+        query = query.filter(RoomOrder.id != exclude_order_id)
+
+    return query.first()
+
+def get_policy():
+    return Policy.query.first()
+
 
 if __name__ == '__main__':
     with app.app_context():

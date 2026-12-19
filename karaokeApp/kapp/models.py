@@ -96,6 +96,8 @@ class RoomOrder(BaseModel):
     bill = relationship("Bill", backref="room_order", uselist=False, lazy=True)
     order_services = relationship("OrderServices", backref="room_order", lazy=True)
 
+    def __str__(self):
+        return f'bill-code-{self.id}'
 
 class Bill(BaseModel):
     __tablename__ = "Bill"
