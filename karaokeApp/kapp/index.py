@@ -1,15 +1,21 @@
-from kapp import app
-from flask import render_template
+from math import ceil
 
-@app.route("/")
-def index():
-    return render_template("index.html")
+from kapp import app, dao
+from flask import render_template, request
+
 
 # customer
-def customer_view():
-    return render_template("index.html")
-def customer_process():
-    return render_template("index.html")
+@app.route("/booking")
+def customer_booking_view():
+    page = int(request.args.get('page', 1))
+    room_list = dao.load_room(page=page)
+
+    return render_template("customer/customer_booking.html", room_list=room_list, page=page, pages=ceil(dao.count_room() / app.config['PAGE_SIZE']))
+
+@app.route("/booking/room")
+def customer_room_view():
+    room = dao.get_room_by_id(request.args.get('id'))
+    return render_template("customer/customer_room.html", room=room)
 # cashier
 
 

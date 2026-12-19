@@ -1,0 +1,120 @@
+{% extends 'customer/customer_navbar.html' %}
+
+{% block title %}Phòng {{room.room_code}}{% endblock %}
+
+{% block content %}
+<h4 class="mt-4">Phòng {{room.room_code}}</h4>
+<div class="row mb-4">
+    <div class="col-md-4">
+        <img src="{{room.image}}"
+             width="400"
+             height="400"
+             style="object-fit: cover"
+             class="border border-2"
+             alt="Room Image">
+    </div>
+    <div class="col-md-8">
+        <div class="row g-2">
+            <div class="col-md-6">
+                <div class="border border-2 border-secondary rounded p-2">
+                    <h6>Số lượng khách tối đa:</h6>
+                    <p>{{room.capacity}} người</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="border border-2 border-secondary rounded p-2">
+                    <h6>Giá thuê:</h6>
+                    <p>{{ "{:,.0f}".format(room.price_per_hour)}} đồng/giờ</p>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="border border-2 border-secondary rounded p-2">
+                    <h6>Khung giờ còn trống:</h6>
+                    <p>8:00-12:00, 15:00-20:00</p>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="border border-2 border-secondary rounded p-2">
+                    <h6>Mô tả phòng:</h6>
+                    <p>ABCXYZ</p>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="border border-2 border-secondary rounded p-2">
+                    <h6>Đặt phòng:</h6>
+                    <p class="fst-italic">Vui lòng nhập đầy đủ thông tin bên dưới để thực hiện đặt phòng.</p>
+                    <div class="row mb-2">
+                        <div class="col-md-2">
+                            <label class="form-label">Người đặt:</label>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="border border-2 rounded bg-light p-2">
+                                Lê Tấn Tài
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-2">
+                            <label class="form-label">Email:</label>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="border border-2 rounded bg-light p-2">
+                                taile498@gmail.com
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-2">
+                            <label class="form-label">Số người:</label>
+                        </div>
+                        <div class="col-md-5">
+                            <select class="form-select p-2">
+                                <option>1</option>
+                                <option>2</option>
+                                <option>3</option>
+                                <option>4</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-2">
+                            <label for="booking-date" class="form-label text-nowrap">Ngày đặt phòng:</label>
+                        </div>
+                        <div class="col-md-5">
+                            <input type="date" class="form-control p-2" id="booking-date"/>
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-2">
+                            <label class="form-label text-nowrap">Khung giờ thuê:</label>
+                        </div>
+                        <div class="col-md-2">
+                            <select class="form-select p-2">
+                                <option>1</option>
+                                <option>2</option>
+                                <option>3</option>
+                                <option>4</option>
+                            </select>
+                        </div>
+                        <div class="col-md-1 text-center">-</div>
+                        <div class="col-md-2">
+                            <select class="form-select p-2">
+                                <option>1</option>
+                                <option>2</option>
+                                <option>3</option>
+                                <option>4</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-2"></div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary">Đặt phòng</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -4,15 +4,18 @@ from sqlalchemy.orm import relationship
 from kapp import db, app
 from enum import Enum as PyEnum
 
+
 class TypeUserEnum(PyEnum):
     MANAGER = 1
     CASHIER = 2
     CUSTOMER = 3
 
+
 class BaseModel(db.Model):
     __abstract__ = True
 
     id = Column(Integer, primary_key=True, autoincrement=True)
+
 
 class TypeService(BaseModel):
     __tablename__ = "TypeService"
@@ -23,6 +26,7 @@ class TypeService(BaseModel):
 
     def __str__(self):
         return self.name
+
 
 class UnitService(BaseModel):
     __tablename__ = "UnitService"
@@ -51,6 +55,7 @@ class User(BaseModel):
     def __str__(self):
         return self.full_name
 
+
 class OTPCode(BaseModel):
     __tablename__ = "OTPCode"
 
@@ -59,6 +64,7 @@ class OTPCode(BaseModel):
     is_used = Column(Boolean, nullable=False, default=False)
 
     user_id = Column(Integer, ForeignKey('User.id'), nullable=False)
+
 
 class Room(BaseModel):
     __tablename__ = "Room"
@@ -74,6 +80,7 @@ class Room(BaseModel):
 
     def __str__(self):
         return self.room_code
+
 
 class RoomOrder(BaseModel):
     __tablename__ = "RoomOrder"
@@ -107,6 +114,7 @@ class Bill(BaseModel):
     room_order_id = Column(Integer, ForeignKey("RoomOrder.id"), nullable=False, unique=True)
     cashier_id = Column(Integer, ForeignKey("User.id"), nullable=False)
 
+
 class Service(BaseModel):
     __tablename__ = "Service"
 
@@ -124,6 +132,7 @@ class Service(BaseModel):
     def __str__(self):
         return self.service_code
 
+
 class OrderServices(BaseModel):
     __tablename__ = "OrderServices"
 
@@ -133,6 +142,7 @@ class OrderServices(BaseModel):
 
     service_id = Column(Integer, ForeignKey("Service.id"), nullable=False)
     room_order_id = Column(Integer, ForeignKey("RoomOrder.id"), nullable=False)
+
 
 class Policy(BaseModel):
     __tablename__ = "Policy"
@@ -144,7 +154,24 @@ class Policy(BaseModel):
     time_open = Column(Time, nullable=False)
     time_close = Column(Time, nullable=False)
 
+
 if __name__ == "__main__":
     with app.app_context():
         db.create_all()
+        # r = Room(room_code='100', capacity=8, price_per_hour=100000,
+        #          image='https://noithatkaraoke.vn/images/library/2025/09/17/original/phong-karaoke-hien-dai-2025-msa007-v2_1758147635.jpg')
+        r1 = Room(room_code='101', capacity=10, price_per_hour=150000,
+                 image='https://noithatkaraoke.vn/images/library/2025/09/17/original/phong-karaoke-hien-dai-2025-msa007-v2_1758147635.jpg')
+        r2 = Room(room_code='102', capacity=4, price_per_hour=50000,
+                 image='https://noithatkaraoke.vn/images/library/2025/09/17/original/phong-karaoke-hien-dai-2025-msa007-v2_1758147635.jpg')
+        r3 = Room(room_code='103', capacity=6, price_per_hour=75000,
+                 image='https://noithatkaraoke.vn/images/library/2025/09/17/original/phong-karaoke-hien-dai-2025-msa007-v2_1758147635.jpg')
+        r4 = Room(room_code='104', capacity=16, price_per_hour=200000,
+                 image='https://noithatkaraoke.vn/images/library/2025/09/17/original/phong-karaoke-hien-dai-2025-msa007-v2_1758147635.jpg')
+        r5 = Room(room_code='105', capacity=14, price_per_hour=175000,
+                 image='https://noithatkaraoke.vn/images/library/2025/09/17/original/phong-karaoke-hien-dai-2025-msa007-v2_1758147635.jpg')
+        r6 = Room(room_code='106', capacity=10, price_per_hour=150000,
+                 image='https://noithatkaraoke.vn/images/library/2025/09/17/original/phong-karaoke-hien-dai-2025-msa007-v2_1758147635.jpg')
+        db.session.add_all([r1, r2, r3, r4, r5, r6])
+        db.session.commit()
         # db.drop_all()
