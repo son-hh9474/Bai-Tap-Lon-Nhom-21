@@ -1,5 +1,4 @@
 # customer
-from idlelib import query
 
 from kapp.models import Room, RoomOrder, Policy
 
