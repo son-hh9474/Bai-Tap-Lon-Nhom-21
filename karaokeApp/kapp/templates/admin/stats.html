@@ -1,0 +1,36 @@
+{% extends 'admin/master.html' %}
+{% block body %}
+<form method="get" action="" class="row align-items-end">
+    <div class="col-md-4 mt-3">
+        <label for="from_date" class="form-label">Ngày bắt đầu</label>
+        <input type="date" id="from_date" name="from_date" class="form-control"
+               value="{{ from_date }}" max="{{ today }}" required>
+    </div>
+    <div class="col-md-4 mt-3">
+        <label for="to_date" class="form-label">Ngày kết thúc</label>
+        <input type="date" id="to_date" name="to_date" class="form-control"
+               value="{{ to_date }}" max="{{ today }}" required>
+    </div>
+    <div class="col-md-4 mt-3">
+
+        <button type="submit" class="btn btn-outline-primary">Xem báo cáo</button>
+    </div>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Mã phòng</th>
+            <th>Số giờ hát</th>
+            <th>Doanh thu giờ hát</th>
+            <th>Doanh thu dịch vụ</th>
+            <th>Tiền giảm giá</th>
+            <th>Tiền thuế</th>
+            <th>Tổng doanh thu</th>
+        </tr>
+    </thead>
+    <tbody>
+
+    </tbody>
+</table>
+{% endblock %}
