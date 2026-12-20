@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, time
 from sqlalchemy import Column, Boolean, Integer, String, Text, Enum, Double, ForeignKey, Time, DateTime
 from sqlalchemy.orm import relationship
 from kapp import db, app
@@ -156,20 +156,46 @@ class Policy(BaseModel):
 if __name__ == "__main__":
     with app.app_context():
         db.create_all()
+        # start_time = Column(DateTime, nullable=False)
+        # end_time = Column(DateTime, nullable=False)
+        # number_of_people = Column(Integer, nullable=False)
+        # create_order_time = Column(DateTime, nullable=False, default=datetime.now)
+        # price_per_hour = Column(Double, nullable=False, default=0)
+        order = RoomOrder(
+            room_id=2,
+            user_id=1,
+            start_time=datetime(2026, 12, 21, 12),
+            end_time=datetime(2026, 12, 21, 15),
+            number_of_people=8,
+            price_per_hour=100000)
+        db.session.add(order)
+        db.session.commit()
+        # u = User(full_name='Phan An Phú', email='anphu498@gmail.com', password=123456)
+        # db.session.add(u)
+        # db.session.commit()
+
+        # policy = Policy(
+        #     vat_percent=10,
+        #     discount_percent=10,
+        #     number_orders_for_discount=10,
+        #     time_open=time(8, 0, 0),
+        #     time_close=time(22, 0, 0))
+        # db.session.add(policy)
+        # db.session.commit()
         # r = Room(room_code='100', capacity=8, price_per_hour=100000,
         #          image='https://noithatkaraoke.vn/images/library/2025/09/17/original/phong-karaoke-hien-dai-2025-msa007-v2_1758147635.jpg')
-        r1 = Room(room_code='101', capacity=10, price_per_hour=150000,
-                 image='https://noithatkaraoke.vn/images/library/2025/09/17/original/phong-karaoke-hien-dai-2025-msa007-v2_1758147635.jpg')
-        r2 = Room(room_code='102', capacity=4, price_per_hour=50000,
-                 image='https://noithatkaraoke.vn/images/library/2025/09/17/original/phong-karaoke-hien-dai-2025-msa007-v2_1758147635.jpg')
-        r3 = Room(room_code='103', capacity=6, price_per_hour=75000,
-                 image='https://noithatkaraoke.vn/images/library/2025/09/17/original/phong-karaoke-hien-dai-2025-msa007-v2_1758147635.jpg')
-        r4 = Room(room_code='104', capacity=16, price_per_hour=200000,
-                 image='https://noithatkaraoke.vn/images/library/2025/09/17/original/phong-karaoke-hien-dai-2025-msa007-v2_1758147635.jpg')
-        r5 = Room(room_code='105', capacity=14, price_per_hour=175000,
-                 image='https://noithatkaraoke.vn/images/library/2025/09/17/original/phong-karaoke-hien-dai-2025-msa007-v2_1758147635.jpg')
-        r6 = Room(room_code='106', capacity=10, price_per_hour=150000,
-                 image='https://noithatkaraoke.vn/images/library/2025/09/17/original/phong-karaoke-hien-dai-2025-msa007-v2_1758147635.jpg')
-        db.session.add_all([r1, r2, r3, r4, r5, r6])
-        db.session.commit()
+        # r1 = Room(room_code='101', capacity=10, price_per_hour=150000,
+        #          image='https://noithatkaraoke.vn/images/library/2025/09/17/original/phong-karaoke-hien-dai-2025-msa007-v2_1758147635.jpg')
+        # r2 = Room(room_code='102', capacity=4, price_per_hour=50000,
+        #          image='https://noithatkaraoke.vn/images/library/2025/09/17/original/phong-karaoke-hien-dai-2025-msa007-v2_1758147635.jpg')
+        # r3 = Room(room_code='103', capacity=6, price_per_hour=75000,
+        #          image='https://noithatkaraoke.vn/images/library/2025/09/17/original/phong-karaoke-hien-dai-2025-msa007-v2_1758147635.jpg')
+        # r4 = Room(room_code='104', capacity=16, price_per_hour=200000,
+        #          image='https://noithatkaraoke.vn/images/library/2025/09/17/original/phong-karaoke-hien-dai-2025-msa007-v2_1758147635.jpg')
+        # r5 = Room(room_code='105', capacity=14, price_per_hour=175000,
+        #          image='https://noithatkaraoke.vn/images/library/2025/09/17/original/phong-karaoke-hien-dai-2025-msa007-v2_1758147635.jpg')
+        # r6 = Room(room_code='106', capacity=10, price_per_hour=150000,
+        #          image='https://noithatkaraoke.vn/images/library/2025/09/17/original/phong-karaoke-hien-dai-2025-msa007-v2_1758147635.jpg')
+        # db.session.add_all([r1, r2, r3, r4, r5, r6])
+        # db.session.commit()
         # db.drop_all()

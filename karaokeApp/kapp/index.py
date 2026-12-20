@@ -1,5 +1,5 @@
+from datetime import date, time
 from math import ceil
-
 from kapp import app, dao
 from flask import render_template, request
 
@@ -15,7 +15,20 @@ def customer_booking_view():
 @app.route("/booking/room")
 def customer_room_view():
     room = dao.get_room_by_id(request.args.get('id'))
-    return render_template("customer/customer_room.html", room=room)
+    return render_template("customer/customer_room.html", room=room, policy=dao.get_policy(), date=date, time=time)
+
+@app.route('/api/booking/room', methods=['post'])
+def update_booking_date():
+    booking_date = date.fromisoformat(request.json.get('booking_date')).strftime('%d/%m/%Y')
+    idle_time = dao.get_idle_time(request.json.get('room_id'), date.fromisoformat(request.json.get('booking_date')))
+    if idle_time:
+        idle_time_str = ", ".join(f"{i['start_time'].strftime('%H:%M')} - {i['end_time'].strftime('%H:%M')}" for i in idle_time)
+    else:
+        idle_time_str = "..."
+    return {
+        'booking_date': booking_date,
+        'idle_time': idle_time_str
+    }
 # cashier
 
 
