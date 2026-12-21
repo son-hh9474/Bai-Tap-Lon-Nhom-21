@@ -70,7 +70,7 @@
                             <label class="form-label">Số người:</label>
                         </div>
                         <div class="col-md-5">
-                            <select class="form-select p-2">
+                            <select id="number-of-people" class="form-select p-2">
                                 {% for i in range(1, room.capacity + 1) %}
                                 <option>{{i}}</option>
                                 {% endfor %}
@@ -82,7 +82,7 @@
                             <label for="booking-date" class="form-label text-nowrap">Ngày đặt phòng:</label>
                         </div>
                         <div class="col-md-5">
-                            <input type="date" oninput="changeBookingDate()" class="form-control p-2" min="{{ date.today().isoformat() }}" id="booking-date"/>
+                            <input type="date" oninput="changeBookingDate()" value="{{ date.today() }}" class="form-control p-2" min="{{ date.today().isoformat() }}" id="booking-date"/>
                         </div>
                     </div>
                     <div class="row mb-2">
@@ -90,17 +90,17 @@
                             <label class="form-label text-nowrap">Khung giờ thuê:</label>
                         </div>
                         <div class="col-md-2">
-                            <select class="form-select p-2">
+                            <select id="start-time" class="form-select p-2">
                                 {% for i in range(policy.time_open.hour, policy.time_close.hour)%}
-                                <option>{{i}}:00</option>
+                                <option>{{ time(i, 0, 0).strftime('%H:%M') }}</option>
                                 {% endfor %}
                             </select>
                         </div>
                         <div class="col-md-1 text-center">-</div>
                         <div class="col-md-2">
-                            <select class="form-select p-2">
+                            <select id="end-time" class="form-select p-2">
                                 {% for i in range(policy.time_open.hour + 1, policy.time_close.hour + 1)%}
-                                <option>{{i}}:00</option>
+                                <option>{{ time(i, 0, 0).strftime('%H:%M') }}</option>
                                 {% endfor %}
                             </select>
                         </div>
@@ -108,7 +108,7 @@
                     <div class="row">
                         <div class="col-md-2"></div>
                         <div class="col-md-2">
-                            <button type="submit" class="btn btn-primary">Đặt phòng</button>
+                            <button type="submit" onclick="processBooking('{{room.id}}')" class="btn btn-primary">Đặt phòng</button>
                         </div>
                     </div>
                 </div>

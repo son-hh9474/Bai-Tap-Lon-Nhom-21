@@ -17,7 +17,7 @@ def customer_room_view():
     room = dao.get_room_by_id(request.args.get('id'))
     return render_template("customer/customer_room.html", room=room, policy=dao.get_policy(), date=date, time=time)
 
-@app.route('/api/booking/room', methods=['post'])
+@app.route('/api/booking/room/get_idle_time', methods=['post'])
 def update_booking_date():
     booking_date = date.fromisoformat(request.json.get('booking_date')).strftime('%d/%m/%Y')
     idle_time = dao.get_idle_time(request.json.get('room_id'), date.fromisoformat(request.json.get('booking_date')))
@@ -29,6 +29,19 @@ def update_booking_date():
         'booking_date': booking_date,
         'idle_time': idle_time_str
     }
+
+@app.route('/api/booking/room/process_booking', methods=['post'])
+def process_booking():
+    return {
+        'result_process': dao.process_booking(room_id=request.json.get('room_id'),
+                        user_id=request.json.get('user_id'),
+                        booking_date=request.json.get('booking_date'),
+                        start_time=request.json.get('start_time'),
+                        end_time=request.json.get('end_time'),
+                        number_of_people=request.json.get('number_of_people'))
+    }
+
+
 # cashier
 
 
