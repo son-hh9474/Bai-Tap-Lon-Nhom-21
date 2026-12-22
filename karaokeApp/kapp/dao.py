@@ -30,12 +30,16 @@ def get_policy():
 
 def get_idle_time(room_id, booking_date):
     policy = get_policy()
-    order_list = (RoomOrder
-                  .query
-                  .filter(RoomOrder.room_id == int(room_id), func.date(RoomOrder.start_time) == booking_date)
-                  .order_by(RoomOrder.start_time)
-                  .all())
+
     if booking_date != datetime.now().date():
+        order_list = (RoomOrder
+                      .query
+                      .filter(RoomOrder.room_id == int(room_id),
+                              func.date(RoomOrder.start_time) == booking_date,
+                              func.hour(RoomOrder.end_time) <= policy.time_close.hour,
+                              func.hour(RoomOrder.end_time) >= policy.time_open.hour)
+                      .order_by(RoomOrder.start_time)
+                      .all())
         if order_list:
             res = []
             if policy.time_open.hour < order_list[0].start_time.hour:
@@ -61,6 +65,16 @@ def get_idle_time(room_id, booking_date):
         }]
     if (datetime.now() + timedelta(hours=1)).hour >= policy.time_close.hour:
         return []
+    order_list = (RoomOrder
+                  .query
+                  .filter(RoomOrder.room_id == int(room_id),
+                          func.date(RoomOrder.start_time) == booking_date,
+                          func.hour(RoomOrder.end_time) <= policy.time_close.hour,
+                          func.hour(RoomOrder.end_time) >= policy.time_open.hour,
+                          func.hour(RoomOrder.start_time) >= datetime.now().hour,
+                          datetime.now().hour <= func.hour(RoomOrder.end_time))
+                  .order_by(RoomOrder.start_time)
+                  .all())
     if order_list:
         res = []
         # Trường hợp 1: now = 8, time_open = 10, first_order = 12 -> 15 => output = 10 -> 12
@@ -70,42 +84,23 @@ def get_idle_time(room_id, booking_date):
                 'end_time': order_list[0].start_time.time()
             })
         # Trường hợp 2: now = 10, time_open = 10, first_order = 12 -> 15 => output = 11 -> 12
-        elif policy.time_open.hour < (datetime.now() + timedelta(hours=1)).hour < order_list[0].start_time.hour:
+        if policy.time_open.hour < (datetime.now() + timedelta(hours=1)).hour < order_list[0].start_time.hour:
             res.append({
                 'start_time': time((datetime.now() + timedelta(hours=1)).hour, 0, 0),
                 'end_time': order_list[0].start_time.time()
             })
-        else:
-            # Trường hợp 3: now = 10, time_open = 8, first_order = 8 -> 9, second_order = 12 -> 15 => output = 11 -> 12
-            for i in range(1, len(order_list) - 1):
-                if (datetime.now() + timedelta(hours=1)).hour < order_list[i].start_time.hour:
-                    res.append({
-                        'start_time': time((datetime.now() + timedelta(hours=1)).hour, 0, 0),
-                        'end_time': order_list[i].start_time.time()
-                    })
-                    break
         for i in range(len(order_list) - 1):
-            # Loại bỏ khung giờ đè lên trường hợp 3, VD: first_order = 8 -> 9, second_order = 12 -> 15 => output = 9 -> 12 (lẽ ra phải là 11 -> 12)
-            if order_list[i].end_time.time().hour > datetime.now().time().hour:
+            if order_list[i].end_time.time().hour != order_list[i + 1].start_time.time().hour:
                 res.append({
                     'start_time': order_list[i].end_time.time(),
                     'end_time': order_list[i + 1].start_time.time()
                 })
-        # Trường hợp 4: now = 19, last_order = 18 -> 20, time_close = 22 => output = 20 -> 22
-        if datetime.now().time().hour < order_list[len(order_list) - 1].end_time.time().hour < policy.time_close.hour:
+        # Trường hợp 3: last_order = 18 -> 20, time_close = 22 => output = 20 -> 22
+        if order_list[len(order_list) - 1].end_time.time().hour < policy.time_close.hour:
             res.append({
                 'start_time': order_list[len(order_list) - 1].end_time.time(),
                 'end_time': policy.time_close
             })
-        # Trường hợp 5: now = 20, last_order = 18 -> 20, time_close = 22 => output = 21 -> 22
-        elif (datetime.now() + timedelta(hours=1)).hour < policy.time_close.hour:
-            res.append({
-                'start_time': time((datetime.now() + timedelta(hours=1)).hour, 0, 0),
-                'end_time': policy.time_close
-            })
-        # Trường hợp 6: now = 21, last_order = 18 -> 20, time_close = 22 => Không làm gì
-        else:
-            pass
         return res
     return [{
         'start_time': time((datetime.now() + timedelta(hours=1)).hour, 0, 0) if datetime.now().hour > policy.time_open.hour else policy.time_open,
@@ -116,7 +111,10 @@ def process_booking(room_id, user_id, number_of_people, booking_date, start_time
     room = Room.query.get(room_id)
     policy = get_policy()
     if room:
-        booking_date = date.fromisoformat(booking_date)
+        try:
+            booking_date = date.fromisoformat(booking_date)
+        except ValueError:
+            return False
         start_time = time.fromisoformat(start_time)
         end_time = time.fromisoformat(end_time)
         idle_time = get_idle_time(int(room_id), booking_date)

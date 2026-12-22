@@ -33,6 +33,7 @@ function processBooking(roomId) {
             'Content-Type': 'application/json'
         }
     }).then(res => res.json()).then(data => {
+        console.info(document.getElementById('booking-date').value)
         if (data.result_process === true) {
             alert("Bạn đã đặt phòng thành công!")
             window.location.href = '/booking'
