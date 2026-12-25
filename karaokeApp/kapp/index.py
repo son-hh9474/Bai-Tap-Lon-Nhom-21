@@ -25,5 +25,5 @@ def customer_room_view():
 
 if __name__ == '__main__':
     with app.app_context():
-        from admin import admin
+        from kapp.admin import admin
         app.run(debug=True)
