@@ -17,7 +17,17 @@
     </div>
 </form>
 
-<table>
+{% if error_msg %}
+<div class="alert alert-danger mt-4">{{ error_msg }}</div>
+{% elif not rows %}
+<div class="alert alert-warning mt-4">Không có doanh thu trong khoảng thời gian này!</div>
+{% else %}
+<div class="mt-4">
+    <h4 class="contents">Số giờ hát theo phòng</h4>
+    <canvas id="hoursChart"></canvas>
+</div>
+
+<table class="table table-bordered table-striped mt-5">
     <thead>
         <tr>
             <th>Mã phòng</th>
@@ -30,7 +40,35 @@
         </tr>
     </thead>
     <tbody>
-
+        {% for r in rows %}
+        <tr>
+            <td>{{ r.room_code }}</td>
+            <td>{{ "{:.2f}".format(r.total_hours) }}</td>
+            <td>{{ "{:,.0f}".format(r.hour_revenue) }}</td>
+            <td>{{ "{:,.0f}".format(r.service_revenue) }}</td>
+            <td>{{ "{:,.0f}".format(r.discount_total) }}</td>
+            <td>{{ "{:,.0f}".format(r.vat_total) }}</td>
+            <td><strong>{{ "{:,.0f}".format(r.total_revenue) }}</strong></td>
+        </tr>
+        {% endfor %}
     </tbody>
+
+
 </table>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/draw.js') }}"></script>
+<script>
+    let labels = [];
+    let data = [];
+    {% for r in rows %}
+        labels.push({{ r.room_code | tojson }});
+        data.push({{ r.total_hours | float | round(2) }});
+    {% endfor %}
+
+    window.onload = function () {
+        drawChart(data, labels, 'Số giờ hát', 'bar', 'hoursChart')
+    };
+
+</script>
+{% endif %}
 {% endblock %}

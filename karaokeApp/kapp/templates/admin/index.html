@@ -1,4 +1,32 @@
 {% extends 'admin/master.html' %}
 {% block body %}
-<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSUVfFc5Wed9TBfVTvr0o3IoU3CoobG9o8XXSTPB4qBBg&s=10" width="200px" height="200px">
+<div class="row align-items-center">
+    <div class="col-md-3 text-center">
+        <img class="img-fluid" src="{{ url_for('static', filename='images/icon_admin.png') }}" alt="Avatar">
+        <h5 class="contents">Xin chào admin</h5>
+    </div>
+    <div class="col-md-9 border p-3">
+        <img src="{{ url_for('static', filename='images/account_icon.png') }}" style="width: 15%; height: auto;" alt="account icon">
+        <h4 class="contents mt-2">Số lượng khách hàng</h4>
+        <h4 class="contents">{{ "{:,.0f}".format(number_customers) }}</h4>
+    </div>
+</div>
+
+<canvas id="revenueChart" class="mt-5"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/draw.js') }}"></script>
+<script>
+    let labels = [];
+    let data = [];
+    {% for r in rows %}
+        labels.push("Tháng " + {{ r.month }});
+        data.push({{ r.revenue  }});
+    {% endfor %}
+
+    window.onload = function () {
+        drawChart(data, labels, 'Doanh thu', 'line', 'revenueChart')
+    };
+
+</script>
 {% endblock %}
