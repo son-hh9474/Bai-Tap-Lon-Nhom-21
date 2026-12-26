@@ -7,4 +7,4 @@ app.config["SQLALCHEMY_DATABASE_URI"] = "mysql+pymysql://root:%s@localhost/karao
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = True
 
 db = SQLAlchemy(app)
-app.config["PAGE_SIZE"] = 2
+app.config["PAGE_SIZE"] = 8

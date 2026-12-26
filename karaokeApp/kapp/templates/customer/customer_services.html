@@ -1,0 +1,39 @@
+{% extends 'customer/customer_navbar.html' %}
+
+{% block content %}
+<h1 class="text-center mb-4 mt-4">Gọi dịch vụ đi kèm</h1>
+{% if orders %}
+<h4>Vui lòng chọn phòng để gọi dịch vụ:</h4>
+<p>Dưới đây là danh sách các phòng đã đặt trong khung giờ hiện tại</p>
+{% for o in orders %}
+<div class="card mt-2 mb-2 overflow-hidden bg-light border-2">
+    <div class="card-body d-flex gap-3">
+        <div class="flex-shrink-0 align-self-stretch" style="width: 130px">
+            <img src="{{o.room.image}}"
+                 alt="Card image"
+                 class="w-100 h-100"
+                 style="object-fit: cover;">
+        </div>
+
+        <div>
+            <h5>
+                <a href="/services/order?id={{o.id}}" class="text-dark">
+                    Phòng {{o.room.room_code}}
+                </a>
+            </h5>
+            <p>Khung giờ thuê: {{o.start_time.time()}} - {{o.end_time.time()}} <strong>({{o.start_time.date().strftime('%d/%m/%Y')}})</strong></p>
+            <p>Đặt lúc: {{o.create_order_time.strftime('%H:%M:%S %d/%m/%Y')}}</p>
+        </div>
+
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="container text-center">
+    <img src="{{ url_for('static', filename='images/no-room-in-service.png') }}"
+         alt="Card Image"
+         class="img-fluid"
+         style="max-width: 800px;">
+</div>
+{% endif %}
+{% endblock %}

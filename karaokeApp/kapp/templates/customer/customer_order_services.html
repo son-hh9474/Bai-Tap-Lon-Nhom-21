@@ -1,0 +1,32 @@
+{% extends 'customer/customer_navbar.html' %}
+
+{% block content %}
+<h1 class="text-center mb-4 mt-4">Gọi dịch vụ đi kèm</h1>
+<input id="order_id" type="hidden" value="{{order.id}}">
+<div class="text-end">
+    <a href="/services/order/list?id={{order.id}}">&#128722; Danh sách các món đã gọi</a>
+</div>
+<ul class="nav nav-tabs mt-4">
+    {% for t in types_of_service %}
+    <li class="nav-item">
+        <a class="nav-link {% if loop.first %}active{% endif %}"
+           data-bs-toggle="tab"
+           href="#cate-{{ t.id }}">
+            {{ t.name }}
+        </a>
+    </li>
+    {% endfor %}
+</ul>
+
+<div class="tab-content">
+    {% for t in types_of_service %}
+    <div class="tab-pane container {% if loop.first %}active{% endif %}"
+         id="cate-{{ t.id }}">
+        <div class="row mt-2 service-list">
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<script src="{{ url_for('static', filename='js/customer.js') }}"></script>
+{% endblock %}

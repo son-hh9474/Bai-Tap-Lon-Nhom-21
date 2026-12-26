@@ -5,12 +5,11 @@
 {% block content %}
 <h4 class="mt-4">Phòng {{room.room_code}}</h4>
 <div class="row mb-4">
-    <div class="col-md-4">
+    <div class="col-md-4 p-2">
         <img src="{{room.image}}"
-             width="400"
              height="400"
              style="object-fit: cover"
-             class="border border-2"
+             class="border border-2 border-secondary w-100 h-auto"
              alt="Room Image">
     </div>
     <div class="col-md-8">
@@ -38,13 +37,14 @@
             <div class="col-md-12">
                 <div class="border border-2 border-secondary rounded p-2">
                     <h6>Mô tả phòng:</h6>
-                    <p>ABCXYZ</p>
+                    <p>{{room.description}}</p>
                 </div>
             </div>
             <div class="col-md-12">
                 <div class="border border-2 border-secondary rounded p-2">
                     <h6>Đặt phòng:</h6>
                     <p class="fst-italic">Vui lòng nhập đầy đủ thông tin bên dưới để thực hiện đặt phòng.</p>
+                    <input type="hidden" id="room_id" value="{{room.id}}">
                     <div class="row mb-2">
                         <div class="col-md-2">
                             <label class="form-label">Người đặt:</label>
@@ -90,7 +90,7 @@
                             <label class="form-label text-nowrap">Khung giờ thuê:</label>
                         </div>
                         <div class="col-md-2">
-                            <select id="start-time" class="form-select p-2">
+                            <select id="start_time" onchange="changeTimeSlot()" class="form-select p-2">
                                 {% for i in range(policy.time_open.hour, policy.time_close.hour)%}
                                 <option>{{ time(i, 0, 0).strftime('%H:%M') }}</option>
                                 {% endfor %}
@@ -98,11 +98,17 @@
                         </div>
                         <div class="col-md-1 text-center">-</div>
                         <div class="col-md-2">
-                            <select id="end-time" class="form-select p-2">
+                            <select id="end_time" onchange="changeTimeSlot()" class="form-select p-2">
                                 {% for i in range(policy.time_open.hour + 1, policy.time_close.hour + 1)%}
                                 <option>{{ time(i, 0, 0).strftime('%H:%M') }}</option>
                                 {% endfor %}
                             </select>
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-2"></div>
+                        <div class="col-md-10 fst-italic">
+                            Tổng giá thuê: <strong id="label_total_cost" style="display: inline-block">{{ "{:,.0f}".format(room.price_per_hour) }}</strong> <strong>đồng</strong>
                         </div>
                     </div>
                     <div class="row">
