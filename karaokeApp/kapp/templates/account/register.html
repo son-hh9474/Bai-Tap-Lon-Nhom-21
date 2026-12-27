@@ -1,0 +1,53 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Đăng ký{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-4">
+        <h2 class="row justify-content-center mt-5">ĐĂNG KÝ</h2>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flashes">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div id="message"></div>
+
+        <form >
+            <div class="mb-3">
+                <input type="text" class="form-control form-control-lg rounded-3" id="full_name" placeholder="Họ tên" name="full_name" required />
+            </div>
+
+            <div class="mb-3">
+                <input type="email" class="form-control form-control-lg rounded-3" id="email" placeholder="Email" name="email" required />
+            </div>
+
+            <div class="mb-3">
+                <input type="password" class="form-control form-control-lg rounded-3" id="password" placeholder="Mật khẩu" name="password" required />
+            </div>
+
+            <div class="mb-3">
+                <input type="password" class="form-control form-control-lg rounded-3" id="confirm" placeholder="Xác nhận mật khẩu" name="confirm" required />
+            </div>
+
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <input type="text" class="form-control form-control-lg rounded-3 flex-grow-1" id="code" placeholder="Mã xác thực" name="code" maxlength="6" inputmode="numeric" />
+                <button class="btn btn-primary btn-lg rounded-3 flex-shrink-0" type="button" id="sendCodeBtn" onclick="sendCode()">Gửi mã</button>
+            </div>
+
+            <div class="mb-3">
+                <button type="button" class="btn btn-success btn-lg rounded-pill w-100 fw-bold " onclick="register()" >Đăng ký</button>
+            </div>
+        </form>
+
+    </div>
+
+</div>
+    <script src="{{ url_for('static', filename='js/account.js')}}"></script>
+{% endblock %}
+

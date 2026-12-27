@@ -1,9 +1,29 @@
+import hashlib
 from datetime import datetime, timedelta, date
 from math import ceil
 from kapp import app, db
 from kapp.models import Room, RoomOrder, Policy, Bill, User, TypeUserEnum
 from sqlalchemy import text, func, desc
 
+# user
+def get_user_by_id(user_id):
+    return db.session.get(User, int(user_id))
+
+def authenticate(email, password):
+    password = str(hashlib.md5(password.encode('utf-8')).hexdigest())
+
+    return User.query.filter(User.email == email.strip(), User.password == password).first()
+
+def check_existing_email(email):
+    return User.query.filter(User.email == email.strip()).first()
+
+def add_user(full_name, email, password):
+    password = str(hashlib.md5(password.encode('utf-8')).hexdigest())
+
+    u = User(full_name=full_name.strip(), email=email.strip(), password=password)
+
+    db.session.add(u)
+    db.session.commit()
 
 # customer
 def load_room(booking_date=None, check_in=None, check_out=None, page=1):
