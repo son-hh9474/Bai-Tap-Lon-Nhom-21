@@ -6,7 +6,7 @@ from flask_login import LoginManager
 app = Flask(__name__)
 
 app.secret_key = "karaoke-app-secret-key-nhom-21"
-app.config["SQLALCHEMY_DATABASE_URI"] = "mysql+pymysql://root:%s@localhost/karaokedb?charset=utf8mb4" % quote("root")
+app.config["SQLALCHEMY_DATABASE_URI"] = "mysql+pymysql://root:%s@localhost/karaokedb?charset=utf8mb4" % quote("Admin123@")
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = True
 
 app.config["MAIL_SENDER"] = "karaoketest2802@gmail.com"
