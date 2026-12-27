@@ -25,9 +25,18 @@ class MyAdminIndexView(AdminIndexView):
     def is_visible(self):
         return False
 
+    def is_accessible(self):
+        return (
+                current_user.is_authenticated
+                and current_user.user_role == TypeUserEnum.MANAGER
+        )
+
 class AuthenticatedView(ModelView):
     def is_accessible(self):
-        return True
+        return (
+                current_user.is_authenticated
+                and current_user.user_role == TypeUserEnum.MANAGER
+        )
 
 admin = Admin(app=app, name="Karaoke app's Admin", index_view=MyAdminIndexView(name=" "))
 

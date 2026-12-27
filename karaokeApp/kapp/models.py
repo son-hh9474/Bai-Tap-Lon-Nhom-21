@@ -3,6 +3,7 @@ from sqlalchemy import Column, Boolean, Integer, String, Text, Enum, Double, For
 from sqlalchemy.orm import relationship
 from kapp import db, app
 from enum import Enum as PyEnum
+from flask_login import UserMixin
 
 
 class TypeUserEnum(PyEnum):
@@ -39,7 +40,7 @@ class UnitService(BaseModel):
         return self.name
 
 
-class User(BaseModel):
+class User(BaseModel, UserMixin):
     __tablename__ = "User"
 
     full_name = Column(String(100), nullable=False)
