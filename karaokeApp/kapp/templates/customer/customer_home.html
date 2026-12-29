@@ -1,0 +1,36 @@
+{% extends 'customer/customer_navbar.html' %}
+
+{% block title %}Trang chủ{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0 text-center mt-2">
+    <img src="{{ url_for('static', filename='images/banner.png') }}"
+         alt="Card Image"
+         class="img-fluid"/>
+</div>
+<div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+    <h4 class="mb-0">✨ Phòng nổi bật</h4>
+
+    <a href="/customer/booking" class="text-primary text-decoration-none">
+        Xem tất cả phòng →
+    </a>
+</div>
+<div class="row">
+    {% for r in featured_rooms %}
+    <div class="col-md-4 col-6 p-2">
+        <div class="card">
+            <img class="card-img-top" style="height:250px; object-fit: cover;"
+                 src="{{ r.image }}"
+                 alt="Card image">
+            <div class="card-body">
+                <h4 class="card-title">Phòng {{ r.room_code }}</h4>
+                <p class="card-text mb-0">Giá thuê: {{ "{:,.0f}".format(r.price_per_hour) }}đ / giờ</p>
+                <p class="card-text">Tối đa: {{ r.capacity }} người / phòng</p>
+                <a href="/customer/booking/room/{{ r.id }}" class="btn btn-primary">Đặt phòng</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

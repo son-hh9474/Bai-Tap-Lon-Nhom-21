@@ -4,32 +4,42 @@
 
 {% block content %}
 
-<h1 class="text-center mb-4 mt-4">Đặt phòng</h1>
-<form action="/" class="d-flex gap-2 justify-content-center mb-4">
-    <div class="d-flex align-items-center gap-2">
-        <label for="booking-date" class="form-label text-nowrap">Ngày đặt phòng:</label>
-        <input type="date" class="form-control w-auto" id="booking-date"/>
+<h1 class="text-center mb-4 mt-4">Tìm kiếm phòng</h1>
+<style>
+    @media (max-width: 767.98px) {
+        .booking-form .col-12 {
+            display: flex;
+            justify-content: center;
+        }
+    }
+</style>
+<form method="get" action="/customer/booking" class="row booking-form justify-content-center mb-4 p-2 g-3 mx-0">
+    <div class="col-md-auto col-12 d-flex gap-2">
+        <label for="booking-date" class="form-label text-nowrap align-content-center">Ngày đặt phòng:</label>
+        <input type="date" class="form-control w-auto" min="{{ today }}" value="{{ today }}"
+               id="booking-date" name="booking_date"/>
     </div>
-    <div class="d-flex align-items-center gap-2">
-        <label class="form-label text-nowrap">Khung giờ đặt:</label>
-        <select class="form-select">
-            <option>1</option>
-            <option>2</option>
-            <option>3</option>
+    <div class="col-md-auto col-12 d-flex gap-2">
+        <label class="form-label text-nowrap align-content-center">Khung giờ đặt:</label>
+        <select class="form-select w-auto" name="start_time">
+            {% for i in range(policy.time_open.hour, policy.time_close.hour) %}
+            <option>{{ "{:02d}:00".format(i) }}</option>
+            {% endfor %}
         </select>
         <label class="form-label text-nowrap">-</label>
-        <select class="form-select">
-            <option>1</option>
-            <option>2</option>
-            <option>3</option>
+        <select class="form-select w-auto" name="end_time">
+            {% for i in range(policy.time_open.hour + 1, policy.time_close.hour + 1) %}
+            <option>{{ "{:02d}:00".format(i) }}</option>
+            {% endfor %}
         </select>
+    </div>
+    <div class="col-12 col-md-auto">
         <button type="submit" class="btn btn-primary text-nowrap">Tìm phòng</button>
     </div>
 </form>
 
-<h4>Danh sách các phòng có thể đặt:</h4>
-
 {% if room_list %}
+<h4>Danh sách các phòng có thể đặt:</h4>
 {% for r in room_list %}
 <div class="card mt-2 mb-2 overflow-hidden bg-light border-2">
     <div class="card-body d-flex gap-3">
@@ -42,7 +52,7 @@
 
         <div>
             <h5>
-                <a href="/booking/room?id={{r.id}}" class="text-dark">
+                <a href="/customer/booking/room/{{ r.id }}" class="text-dark">
                     Phòng {{r.room_code}}
                 </a>
             </h5>
@@ -56,13 +66,13 @@
 
 <ul class="pagination justify-content-center">
     {% if page > 1 %}
-        <li class="page-item"><a class="page-link" href="?page={{page - 1}}">❰</a></li>
-        {% if page == pages and page - 1 > 1 %}
-            <li class="page-item"><a class="page-link" href="?page={{page - 2}}">{{page - 2}}</a></li>
-        {% endif %}
-        <li class="page-item"><a class="page-link" href="?page={{page - 1}}">{{page - 1}}</a></li>
+    <li class="page-item"><a class="page-link" href="{{ pagination_url(page - 1) }}">❰</a></li>
+    {% if page == pages and page - 1 > 1 %}
+    <li class="page-item"><a class="page-link" href="{{ pagination_url(page - 2) }}">{{page - 2}}</a></li>
+    {% endif %}
+    <li class="page-item"><a class="page-link" href="{{ pagination_url(page - 1) }}">{{page - 1}}</a></li>
     {% else %}
-        <li class="page-item disabled"><a class="page-link">❰</a></li>
+    <li class="page-item disabled"><a class="page-link">❰</a></li>
     {% endif %}
 
 
@@ -70,13 +80,13 @@
 
 
     {% if page < pages %}
-        <li class="page-item"><a class="page-link" href="?page={{page + 1}}">{{page + 1}}</a></li>
-        {% if page == 1 and page + 1 < pages %}
-            <li class="page-item"><a class="page-link" href="?page={{page + 2}}">{{page + 2}}</a></li>
-        {% endif %}
-        <li class="page-item"><a class="page-link" href="?page={{page + 1}}">❱</a></li>
+    <li class="page-item"><a class="page-link" href="{{ pagination_url(page + 1) }}">{{page + 1}}</a></li>
+    {% if page == 1 and page + 1 < pages %}
+    <li class="page-item"><a class="page-link" href="{{ pagination_url(page + 2) }}">{{page + 2}}</a></li>
+    {% endif %}
+    <li class="page-item"><a class="page-link" href="{{ pagination_url(page + 1) }}">❱</a></li>
     {% else %}
-        <li class="page-item disabled"><a class="page-link">❱</a></li>
+    <li class="page-item disabled"><a class="page-link">❱</a></li>
     {% endif %}
 </ul>
 
@@ -84,8 +94,7 @@
 <div class="container text-center">
     <img src="{{ url_for('static', filename='images/no-room.png') }}"
          alt="Card Image"
-         class="img-fluid"
-         style="max-width: 800px;">
+         class="img-fluid w-100, h-auto" style="max-height: 500px">
 </div>
 {% endif %}
 {% endblock %}

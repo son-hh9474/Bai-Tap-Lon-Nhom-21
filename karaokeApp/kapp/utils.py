@@ -11,8 +11,6 @@ from kapp import app
 from datetime import datetime, timedelta
 
 #email
-
-
 def send_email(to_email, subject, html_body):
     msg = MIMEMultipart()
     msg["From"] = formataddr(("HỆ THỐNG ĐẶT PHÒNG KARAOKE", app.config["MAIL_SENDER"]))
@@ -73,7 +71,19 @@ def is_password_valid(value):
             and any(not ch.isalnum() and not ch.isspace() for ch in password))
 
 # customer
+def count_cart(cart, order_id):
+    total_amount, total_quantity = 0, 0
 
+    if cart:
+        for c in cart.values():
+            if c['id'].split('_')[0] == order_id:
+                total_quantity += c['quantity']
+                total_amount += c['quantity'] * c['unit_price']
+
+    return {
+        'total_amount': total_amount,
+        'total_quantity': total_quantity
+    }
 
 # cashier
 

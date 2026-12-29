@@ -1,11 +1,11 @@
 from kapp.models import TypeUserEnum
 from math import ceil
-from kapp import app, dao,login, utils
-from flask import render_template, request, redirect, flash
-from flask_login import login_user, logout_user
+from kapp import app, dao, login, utils
+from flask import render_template, request, url_for, session, redirect, flash, abort
+from flask_login import login_user, logout_user, login_required, current_user
+from datetime import date, time
 
 # user
-
 @app.route("/")
 def login_view():
     return render_template("account/login.html")
@@ -23,7 +23,7 @@ def login_process():
             return redirect("/admin")
         if u.user_role == TypeUserEnum.CASHIER:
             return redirect("/cashier")
-        return redirect("/booking")
+        return redirect("/customer")
 
     flash("Email hoặc mật khẩu không đúng!", "danger")
     return redirect("/")
@@ -131,25 +131,215 @@ def get_user(user_id):
 
 
 # customer
-@app.route("/booking")
+def pagination_url(page):
+    params = request.args.to_dict()
+
+    params['page'] = page
+
+    return url_for(request.endpoint, **params)
+
+
+@app.context_processor
+def common_responses():
+    return {
+        'policy': dao.get_policy()
+    }
+
+
+@app.route('/customer')
+@login_required
+def customer_home_view():
+    return render_template('customer/customer_home.html', featured_rooms=dao.get_featured_room(6))
+
+
+@app.route("/customer/booking")
+@login_required
 def customer_booking_view():
     page = int(request.args.get('page', 1))
-    room_list = dao.load_room(page=page)
+    booking_date = request.args.get('booking_date')
+    start_time = request.args.get('start_time')
+    end_time = request.args.get('end_time')
+    if booking_date and start_time and end_time:
+        room_list = dao.load_room(
+            booking_date=date.fromisoformat(booking_date), start_time=time.fromisoformat(start_time),
+            end_time=time.fromisoformat(end_time), page=page)
+    else:
+        room_list = dao.load_room(page=page)
 
-    return render_template("customer/customer_booking.html", room_list=room_list, page=page, pages=ceil(dao.count_room() / app.config['PAGE_SIZE']))
+    return render_template("customer/customer_booking.html",
+                           pagination_url=pagination_url,
+                           room_list=room_list,
+                           today=date.today(),
+                           page=page, pages=ceil(dao.count_room() / app.config['PAGE_SIZE']))
 
-@app.route("/booking/room")
-def customer_room_view():
-    room = dao.get_room_by_id(request.args.get('id'))
-    return render_template("customer/customer_room.html", room=room)
+
+@app.route("/customer/booking/room/<room_id>")
+@login_required
+def customer_room_view(room_id):
+    return render_template("customer/customer_room.html",
+                           room=dao.get_room_by_id(int(room_id)),
+                           today=date.today())
+
+
+@app.route('/api/customer/booking/room/get_idle_time', methods=['post'])
+@login_required
+def update_booking_date():
+    booking_date = date.fromisoformat(request.json.get('booking_date')).strftime('%d/%m/%Y')
+    idle_time = dao.get_idle_time(request.json.get('room_id'), date.fromisoformat(request.json.get('booking_date')))
+    if idle_time:
+        idle_time_str = ", ".join(
+            f"{i['start_time'].strftime('%H:%M')} - {i['end_time'].strftime('%H:%M')}" for i in idle_time)
+    else:
+        idle_time_str = "..."
+    return {
+        'booking_date': booking_date,
+        'idle_time': idle_time_str
+    }
+
+
+@app.route('/api/customer/booking/room/process_booking', methods=['post'])
+@login_required
+def process_booking():
+    return {
+        'result_process': dao.process_booking(room_id=request.json.get('room_id'),
+                                              booking_date=request.json.get('booking_date'),
+                                              start_time=request.json.get('start_time'),
+                                              end_time=request.json.get('end_time'),
+                                              number_of_people=request.json.get('number_of_people'))
+    }
+
+
+@app.route('/customer/services')
+@login_required
+def customer_services_view():
+    return render_template('customer/customer_services.html', orders=dao.get_order_in_service())
+
+
+@app.route('/customer/services/order/<order_id>')
+@login_required
+def customer_order_services_view(order_id):
+    order = dao.get_order_by_id(int(order_id))
+    if order.user_id != current_user.id:
+        abort(403)
+    if dao.check_order_in_service(order_id):
+        return render_template('customer/customer_order_services.html', types_of_service=dao.get_types_of_service(),
+                               order=dao.get_order_by_id(order_id))
+    return render_template('customer/customer_services.html', orders=dao.get_order_in_service())
+
+
+@app.route('/api/customer/services/order/load_service/<type_service_id>', methods=['get'])
+def load_service(type_service_id):
+    res = dao.get_services_by_type(type_service_id)
+
+    services = [
+        {
+            'id': s.id,
+            'unit_service_id': s.unit_service_id,
+            'type_service_id': s.type_service_id,
+            'name_service': s.name_service,
+            'price': s.price,
+            'room_image': s.image,
+            'service_code': s.service_code,
+            'is_active': s.is_active
+        }
+        for s in res
+    ]
+
+    return {
+        'services': services
+    }
+
+
+@app.route('/customer/services/order/<order_id>/cart')
+@login_required
+def customer_order_service_cart_view(order_id):
+    order = dao.get_order_by_id(int(order_id))
+    if order.user_id != current_user.id:
+        abort(403)
+    if dao.check_order_in_service(order_id):
+        return render_template('customer/customer_order_services_cart.html',
+                               types_of_service=dao.get_types_of_service(),
+                               carts=utils.count_cart(cart=session.get('cart'), order_id=order_id), order_id=order_id)
+    return render_template('customer/customer_services.html', orders=dao.get_order_in_service(), date=date, time=time)
+
+
+@app.route('/api/customer/services/order/add_service_to_cart', methods=['post'])
+def add_service_to_cart():
+    service_id = int(request.json.get('service_id'))
+    order_id = int(request.json.get('order_id'))
+    quantity = int(request.json.get('quantity'))
+
+    cart = session.get('cart')
+    service = dao.get_service_by_id(service_id)
+    if not cart:
+        cart = {}
+    key = f"{order_id}_{service_id}"
+    if key in cart:
+        cart[key]['quantity'] += quantity
+    else:
+        cart[key] = {
+            'id': key,
+            'service_name': service.name_service,
+            'unit_price': service.price,
+            'quantity': quantity
+        }
+
+    session['cart'] = cart
+
+    return {'status': 200}
+
+
+@app.route('/api/customer/services/order/<order_service_id>', methods=['delete'])
+def delete_service_from_cart(order_service_id):
+    cart = session.get('cart')
+    order_id = order_service_id.split('_')[0]
+
+    if cart and order_service_id in cart:
+        del cart[order_service_id]
+        session['cart'] = cart
+
+    return utils.count_cart(cart=cart, order_id=order_id)
+
+
+@app.route('/api/customer/services/order/<order_service_id>', methods=['put'])
+def update_service_quantity(order_service_id):
+    cart = session.get('cart')
+    quantity = int(request.json.get('quantity'))
+    order_id = order_service_id.split('_')[0]
+
+    if cart and order_service_id in cart:
+        cart[order_service_id]['quantity'] = quantity
+        session['cart'] = cart
+
+    return utils.count_cart(cart=cart, order_id=order_id)
+
+
+@app.route('/api/customer/services/order/confirm', methods=['post'])
+@login_required
+def confirm_order_services():
+    cart = session.get('cart')
+    order_id = request.json.get('order_id')
+    order = dao.get_order_by_id(int(order_id))
+    if order.user_id != current_user.id:
+        abort(403)
+    try:
+        for key, c in list(cart.items()):
+            if c['id'].split('_')[0] == order_id:
+                dao.add_service_to_bill(service_id=int(c['id'].split('_')[1]),
+                                        order_id=int(order_id),
+                                        quantity=c['quantity'],
+                                        unit_price=c['unit_price'])
+                del cart[key]
+    except Exception as ex:
+        return {'status': 500, 'err_msg': str(ex)}
+    else:
+        session['cart'] = cart
+        return {'status': 200}
+
 # cashier
 @app.route("/cashier")
 def cashier_view():
     return render_template("cashier/cashier.html")
-
-
-#manager
-
 
 
 if __name__ == '__main__':

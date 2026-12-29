@@ -5,12 +5,11 @@
 {% block content %}
 <h4 class="mt-4">Phòng {{room.room_code}}</h4>
 <div class="row mb-4">
-    <div class="col-md-4">
+    <div class="col-md-4 p-2">
         <img src="{{room.image}}"
-             width="400"
              height="400"
              style="object-fit: cover"
-             class=" border border-2"
+             class="border border-2 border-secondary w-100 h-auto"
              alt="Room Image">
     </div>
     <div class="col-md-8">
@@ -29,27 +28,30 @@
             </div>
             <div class="col-md-12">
                 <div class="border border-2 border-secondary rounded p-2">
-                    <h6>Khung giờ còn trống:</h6>
-                    <p>8:00-12:00, 15:00-20:00</p>
+                    <h6>
+                        Khung giờ còn trống (<span id="label-date" style="display: inline-block">...</span>):
+                    </h6>
+                    <p id="idle-time">...</p>
                 </div>
             </div>
             <div class="col-md-12">
                 <div class="border border-2 border-secondary rounded p-2">
                     <h6>Mô tả phòng:</h6>
-                    <p>ABCXYZ</p>
+                    <p>{{room.description}}</p>
                 </div>
             </div>
             <div class="col-md-12">
                 <div class="border border-2 border-secondary rounded p-2">
                     <h6>Đặt phòng:</h6>
                     <p class="fst-italic">Vui lòng nhập đầy đủ thông tin bên dưới để thực hiện đặt phòng.</p>
+                    <input type="hidden" id="room_id" value="{{room.id}}">
                     <div class="row mb-2">
                         <div class="col-md-2">
                             <label class="form-label">Người đặt:</label>
                         </div>
                         <div class="col-md-5">
                             <div class="border border-2 rounded bg-light p-2">
-                                Lê Tấn Tài
+                                {{ current_user.full_name }}
                             </div>
                         </div>
                     </div>
@@ -59,7 +61,7 @@
                         </div>
                         <div class="col-md-5">
                             <div class="border border-2 rounded bg-light p-2">
-                                taile498@gmail.com
+                                {{ current_user.email }}
                             </div>
                         </div>
                     </div>
@@ -68,11 +70,10 @@
                             <label class="form-label">Số người:</label>
                         </div>
                         <div class="col-md-5">
-                            <select class="form-select p-2">
-                                <option>1</option>
-                                <option>2</option>
-                                <option>3</option>
-                                <option>4</option>
+                            <select id="number-of-people" class="form-select p-2">
+                                {% for i in range(1, room.capacity + 1) %}
+                                <option>{{i}}</option>
+                                {% endfor %}
                             </select>
                         </div>
                     </div>
@@ -81,7 +82,8 @@
                             <label for="booking-date" class="form-label text-nowrap">Ngày đặt phòng:</label>
                         </div>
                         <div class="col-md-5">
-                            <input type="date" class="form-control p-2" id="booking-date"/>
+                            <input type="date" oninput="changeBookingDate()" class="form-control p-2"
+                                   min="{{ today.isoformat() }}" id="booking-date"/>
                         </div>
                     </div>
                     <div class="row mb-2">
@@ -89,27 +91,34 @@
                             <label class="form-label text-nowrap">Khung giờ thuê:</label>
                         </div>
                         <div class="col-md-2">
-                            <select class="form-select p-2">
-                                <option>1</option>
-                                <option>2</option>
-                                <option>3</option>
-                                <option>4</option>
+                            <select id="start_time" onchange="changeTimeSlot('{{ room.price_per_hour }}')" class="form-select p-2">
+                                {% for i in range(policy.time_open.hour, policy.time_close.hour) %}
+                                <option>{{ "{:02d}:00".format(i) }}</option>
+                                {% endfor %}
                             </select>
                         </div>
                         <div class="col-md-1 text-center">-</div>
                         <div class="col-md-2">
-                            <select class="form-select p-2">
-                                <option>1</option>
-                                <option>2</option>
-                                <option>3</option>
-                                <option>4</option>
+                            <select id="end_time" onchange="changeTimeSlot('{{ room.price_per_hour }}')" class="form-select p-2">
+                                {% for i in range(policy.time_open.hour + 1, policy.time_close.hour + 1) %}
+                                <option>{{ "{:02d}:00".format(i) }}</option>
+                                {% endfor %}
                             </select>
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-2"></div>
+                        <div class="col-md-10 fst-italic">
+                            Tổng giá thuê: <strong id="label_total_cost" style="display: inline-block">{{
+                            "{:,.0f}".format(room.price_per_hour) }}</strong> <strong>đồng</strong>
                         </div>
                     </div>
                     <div class="row">
                         <div class="col-md-2"></div>
                         <div class="col-md-2">
-                            <button type="submit" class="btn btn-primary">Đặt phòng</button>
+                            <button type="submit" onclick="processBooking('{{room.id}}')" class="btn btn-primary">Đặt
+                                phòng
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -117,4 +126,6 @@
         </div>
     </div>
 </div>
+
+<script src="{{ url_for('static', filename='js/customer.js') }}"></script>
 {% endblock %}
