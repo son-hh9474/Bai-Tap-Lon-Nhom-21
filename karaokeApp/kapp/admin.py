@@ -8,7 +8,7 @@ from wtforms.fields.numeric import FloatField, IntegerField
 
 from kapp import app, db, dao
 from kapp.models import (Room, Service, Policy, RoomOrder, Bill, OrderServices
-, TypeUserEnum, TypeService, UnitService, Bill, OTPCode, User)
+, TypeUserEnum, TypeService, UnitService, Bill, User)
 from flask_login import logout_user, current_user
 from flask import render_template, redirect, request
 import cloudinary.uploader
@@ -286,7 +286,7 @@ class UserView(AuthenticatedView):
         'is_active': 'Hoạt động',
     }
 
-    form_excluded_columns = ['otp_codes', 'room_orders', 'bills']
+    form_excluded_columns = ['room_orders', 'bills']
 
     form_extra_fields = {
         "update_password": StringField("Mật khẩu mới")

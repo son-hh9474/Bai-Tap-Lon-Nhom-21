@@ -49,23 +49,11 @@ class User(BaseModel, UserMixin):
     is_active = Column(Boolean, default=True, nullable=False)
     password = Column(String(100), nullable=False)
 
-    otp_codes = relationship("OTPCode", backref="user", lazy=True)
     room_orders = relationship("RoomOrder", backref="user", lazy=True)
     bills = relationship("Bill", backref="cashier", lazy=True)
 
     def __str__(self):
         return self.full_name
-
-
-class OTPCode(BaseModel):
-    __tablename__ = "OTPCode"
-
-    code = Column(String(10), nullable=False)
-    expires_at = Column(DateTime, nullable=False)
-    is_used = Column(Boolean, nullable=False, default=False)
-
-    user_id = Column(Integer, ForeignKey('User.id'), nullable=False)
-
 
 class Room(BaseModel):
     __tablename__ = "Room"

@@ -1,6 +1,9 @@
 import hashlib
 from datetime import datetime, timedelta, date
 from math import ceil
+
+from flask_login import current_user
+
 from kapp import app, db
 from kapp.models import Room, RoomOrder, Policy, Bill, User, TypeUserEnum
 from sqlalchemy import text, func, desc
@@ -42,7 +45,99 @@ def get_room_by_id(id):
 
 
 # cashier
+def load_unpaid_orders(order_date=None, start_hour=None, end_hour=None):
+    if not order_date:
+        order_date = date.today()
 
+    day_start = datetime.combine(order_date, datetime.min.time())
+
+    if start_hour is None:
+        window_start = day_start
+    else:
+        window_start = day_start + timedelta(hours=start_hour)
+
+    if end_hour is None:
+        window_end = day_start + timedelta(hours=23, minutes=59, seconds=59)
+    else:
+        window_end = day_start + timedelta(hours=end_hour)
+
+    return (RoomOrder.query
+            .outerjoin(Bill, Bill.room_order_id == RoomOrder.id)
+            .filter(Bill.id.is_(None),
+                    RoomOrder.start_time >= window_start,
+                    RoomOrder.end_time <= window_end)
+            .order_by(RoomOrder.start_time)
+            .all())
+
+def get_room_order_by_id(order_id):
+    return RoomOrder.query.get(int(order_id))
+
+def calc_bill(order):
+    hours = (order.end_time - order.start_time).total_seconds() / 3600
+    hour_amount = hours * order.price_per_hour
+
+    policy = get_policy()
+    service_amount = sum(item.quantity * item.unit_price for item in order.order_services)
+
+    monthly_bills = count_monthly_paid_bills(
+        order.user_id,
+        order.start_time
+    )
+
+    discount_percent = policy.discount_percent if monthly_bills + 1 >= policy.number_orders_for_discount else 0
+
+    vat_percent = policy.vat_percent if policy else 0
+
+    discount_amount = (hour_amount + service_amount) * discount_percent / 100
+    vat_amount = (hour_amount + service_amount - discount_amount) * vat_percent / 100
+    total_amount = hour_amount + service_amount - discount_amount + vat_amount
+
+    return {
+        "hour_amount": hour_amount,
+        "service_amount": service_amount,
+        "discount_percent": discount_percent,
+        "discount_amount": discount_amount,
+        "vat_percent": vat_percent,
+        "vat_amount": vat_amount,
+        "total_amount": total_amount,
+    }
+
+def create_bill(order):
+    existing_bill = Bill.query.filter_by(
+        room_order_id=order.id
+    ).first()
+
+    if existing_bill:
+        return False
+
+    bill_data = calc_bill(order)
+
+    bill = Bill(
+        paid_at=datetime.now(),
+        hour_amount=bill_data["hour_amount"],
+        service_amount=bill_data["service_amount"],
+        discount_amount=bill_data["discount_amount"],
+        vat_amount=bill_data["vat_amount"],
+        discount_percent=bill_data["discount_percent"],
+        vat_percent=bill_data["vat_percent"],
+        room_order_id=order.id,
+        cashier_id=current_user.id
+    )
+
+    db.session.add(bill)
+    db.session.commit()
+
+    return True
+
+def count_monthly_paid_bills(user_id, order_time):
+    return (Bill.query
+            .join(RoomOrder, Bill.room_order_id == RoomOrder.id)
+            .filter(
+                RoomOrder.user_id == user_id,
+                func.month(Bill.paid_at) == order_time.month,
+                func.year(Bill.paid_at) == order_time.year
+            )
+            .count())
 
 #manager
 def check_room_time_conflict(room_id, start_time, end_time, exclude_order_id=None):

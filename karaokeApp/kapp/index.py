@@ -2,8 +2,8 @@ from kapp.models import TypeUserEnum
 from math import ceil
 from kapp import app, dao,login, utils
 from flask import render_template, request, redirect, flash
-from flask_login import login_user, logout_user
-
+from flask_login import login_user, logout_user, current_user
+from datetime import datetime, date
 # user
 
 @app.route("/")
@@ -28,11 +28,9 @@ def login_process():
     flash("Email hoặc mật khẩu không đúng!", "danger")
     return redirect("/")
 
-
 @app.route("/register")
 def register_view():
     return render_template("account/register.html")
-
 
 @app.route("/register", methods=["post"])
 def register_process():
@@ -81,7 +79,6 @@ def send_code():
 
     return {"status": 500, "msg": "Không gửi được email, vui lòng kiểm tra lại địa chỉ email!"}
 
-
 @app.route("/api/register", methods=["post"])
 def register_api():
     info = request.json
@@ -124,11 +121,53 @@ def logout_process():
     logout_user()
     return redirect("/")
 
-
 @login.user_loader
 def get_user(user_id):
     return dao.get_user_by_id(user_id)
 
+@app.route("/cashier/bill/<int:order_id>")
+def cashier_bill_view(order_id):
+
+    if not current_user.is_authenticated or current_user.user_role != TypeUserEnum.CASHIER:
+        return redirect("/")
+
+    order = dao.get_room_order_by_id(order_id)
+
+    if not order:
+        flash("Không tìm thấy phòng!", "danger")
+        return redirect("/cashier")
+
+    bill_data = dao.calc_bill(order)
+
+    return render_template(
+        "cashier/bill.html",
+        order=order,
+        bill_data=bill_data,
+        now = datetime.now()
+    )
+
+@app.route("/cashier/pay/<int:order_id>", methods=["POST"])
+def cashier_pay_process(order_id):
+
+    if not current_user.is_authenticated or current_user.user_role != TypeUserEnum.CASHIER:
+        return redirect("/")
+
+    order = dao.get_room_order_by_id(order_id)
+
+    if not order:
+        flash("Không tìm thấy đơn đặt phòng!", "danger")
+        return redirect("/cashier")
+
+    result = dao.create_bill(
+        order=order
+    )
+
+    if result:
+        flash("Xác nhận thanh toán thành công!", "success")
+    else:
+        flash("Đơn đặt phòng này đã được thanh toán!", "warning")
+
+    return redirect("/cashier")
 
 # customer
 @app.route("/booking")
@@ -145,8 +184,12 @@ def customer_room_view():
 # cashier
 @app.route("/cashier")
 def cashier_view():
-    return render_template("cashier/cashier.html")
+    order_date = request.args.get("date", type=date.fromisoformat)
+    start_hour = request.args.get("start_time", type=int)
+    end_hour = request.args.get("end_time", type=int)
 
+    orders = dao.load_unpaid_orders(order_date, start_hour, end_hour)
+    return render_template("cashier/cashier.html", orders=orders, now=datetime.now())
 
 #manager
 

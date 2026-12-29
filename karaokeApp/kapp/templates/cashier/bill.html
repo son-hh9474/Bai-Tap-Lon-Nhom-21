@@ -1,0 +1,65 @@
+{% extends 'cashier/cashier_navbar.html' %}
+
+{% block title %}Hóa đơn thanh toán{% endblock %}
+
+{% block content %}
+
+{% set hour_amount = bill_data.hour_amount %}
+{% set service_amount = bill_data.service_amount %}
+{% set discount_amount = bill_data.discount_amount %}
+{% set vat_amount = bill_data.vat_amount %}
+{% set total_amount = bill_data.total_amount %}
+
+<div class="container-fluid mt-4 px-3">
+
+    <h2 class="fw-bold text-center mb-4">HÓA ĐƠN THANH TOÁN</h2>
+
+    <div class="row g-4 align-items-stretch">
+
+        <div class="col-lg-4">
+            <div class="ratio ratio-4x3">
+                <img src="{{ order.room.image }}" alt="Phòng {{ order.room.room_code }}" class="w-100 h-100 object-fit-cover rounded-2 border border-2 border-dark">
+            </div>
+        </div>
+
+
+        <div class="col-lg-3">
+            <div class="border border-2 border-dark p-3 h-100">
+                <h4 class="fw-bold mb-4">Thông tin khách hàng</h4>
+                <p class="fw-bold">Họ tên: {{ order.user.full_name }}</p>
+                <p class="fw-bold">Email: {{ order.user.email }}</p>
+                <h4 class="fw-bold mt-4 mb-4">Thông tin đặt phòng</h4>
+                <p class="fw-bold">Số người: {{ order.number_of_people }}</p>
+                <p class="fw-bold">Ngày đặt: {{ order.start_time.strftime('%d/%m/%Y %H:%M') }}</p>
+                <p class="fw-bold">
+                    Khung giờ:
+                    {{ order.start_time.strftime('%H:%M') }} - {{ order.end_time.strftime('%H:%M') }}
+                </p>
+                <p class="fw-bold">Mã phòng: {{ order.room.room_code }}</p>
+                <p class="fw-bold">Giá hát mỗi giờ: {{ "{:,.0f}".format(order.price_per_hour) }} đồng</p>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="border border-2 border-dark p-4 h-100">
+                <h4 class="fw-bold mb-4">Thông tin thanh toán</h4>
+                <p class="fw-bold mb-4">Tổng tiền hát giờ: {{ "{:,.0f}".format(hour_amount) }} đồng</p>
+                <p class="fw-bold mb-4">Tổng tiền dịch vụ: {{ "{:,.0f}".format(service_amount) }} đồng</p>
+                <p class="fw-bold mb-4">Giảm giá: -{{ "{:,.0f}".format(discount_amount) }} đồng</p>
+                <p class="fw-bold mb-4">Thuế: {{ "{:,.0f}".format(vat_amount) }} đồng</p>
+
+                <hr class="border-2 border-dark my-4">
+                <h5 class="fw-bold mb-4">Tổng tiền thanh toán: {{ "{:,.0f}".format(total_amount) }} đồng</h5>
+
+                <form method="POST" action="/cashier/pay/{{ order.id }}">
+                    <button type="submit" class="btn btn-dark fw-bold px-4 py-3">Xác nhận thanh toán</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="text-center mt-4 mb-4">
+        <a href="/cashier" class="btn btn-dark px-4">Quay lại</a>
+    </div>
+</div>
+
+{% endblock %}
