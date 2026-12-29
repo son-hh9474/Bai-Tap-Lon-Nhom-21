@@ -43,7 +43,7 @@
 {% for r in room_list %}
 <div class="card mt-2 mb-2 overflow-hidden bg-light border-2">
     <div class="card-body d-flex gap-3">
-        <div class="flex-shrink-0 align-self-stretch" style="width: 130px">
+        <div class="flex-shrink-0 align-self-stretch" style="width: 130px; height:130px">
             <img src="{{r.image}}"
                  alt="Card image"
                  class="w-100 h-100"
@@ -91,10 +91,10 @@
 </ul>
 
 {% else %}
-<div class="container text-center">
+<div class="container-fluid text-center">
     <img src="{{ url_for('static', filename='images/no-room.png') }}"
          alt="Card Image"
-         class="img-fluid w-100, h-auto" style="max-height: 500px">
+         class="img-fluid w-auto, h-auto">
 </div>
 {% endif %}
 {% endblock %}

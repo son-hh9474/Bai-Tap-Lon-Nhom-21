@@ -36,12 +36,12 @@
     <button onclick="confirmOrderService()" class="btn btn-primary">&#128276; Gọi món</button>
 </div>
 {% else %}
-<div class="text-center">
+<div class="container-fluid text-center">
     <img src="{{ url_for('static', filename='images/no-service-in-order.png') }}"
          alt="Card Image"
-         class="img-fluid w-100, h-auto" style="max-height: 500px">
+         class="img-fluid w-auto, h-auto">
 </div>
-<div class="text-center">
+<div class="text-center mb-4">
     <a href="/customer/services/order/{{order_id}}" class="btn btn-outline-primary">Quay lại gọi món</a>
 </div>
 {% endif %}
