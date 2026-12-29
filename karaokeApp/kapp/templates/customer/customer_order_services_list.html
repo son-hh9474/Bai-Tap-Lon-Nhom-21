@@ -1,0 +1,40 @@
+{% extends 'customer/customer_navbar.html' %}
+
+{% block title %}Danh sách các món đã gọi{% endblock %}
+
+{% block content %}
+<h1 class="text-center mb-4 mt-4">Danh sách các món đã gọi</h1>
+<a href="/services/order?id={{order_id}}">&#128276; Tiếp tục gọi món</a>
+{% if list %}
+{% for i in list %}
+<div class="card mt-2 mb-2 overflow-hidden bg-light border-2">
+    <div class="card-body d-flex gap-3">
+        <div class="flex-shrink-0 align-self-stretch" style="width: 150px">
+            <img src="{{i.service.image}}"
+                 alt="Card image"
+                 style="object-fit: cover; width: 150px; height: 150px">
+        </div>
+
+        <div>
+            <h5 class="card-title">{{i.service.name_service}}</h5>
+            <p class="card-text">Số lượng: {{i.quantity}}</p>
+            <p class="card-text">Đơn giá: {{"{:,.0f}".format(i.unit_price)}}đ / phần</p>
+            <p class="card-text">Gọi lúc: {{i.order_service_time.strftime('%H:%M:%S %d/%m/%Y')}}</p>
+        </div>
+
+    </div>
+</div>
+{% endfor %}
+
+<div class="border border-2 bg-light p-2 mb-4">
+    <h4>Thành tiền: <span class="text-success">{{"{:,.0f}".format(total_amount) }}đ</span></h4>
+</div>
+{% else %}
+<div class="container text-center">
+    <img src="{{ url_for('static', filename='images/no-service-in-order.png') }}"
+         alt="Card Image"
+         class="img-fluid"
+         style="max-width: 1000px;">
+</div>
+{% endif %}
+{% endblock %}
