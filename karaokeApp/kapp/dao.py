@@ -84,10 +84,6 @@ def get_room_by_id(id):
     return Room.query.get(int(id))
 
 
-def get_order_by_user_id(id):
-    return RoomOrder.query.filter(RoomOrder.user_id == id).order_by(RoomOrder.create_order_time.desc()).all()
-
-
 def get_order_in_service():
     return RoomOrder.query.filter(RoomOrder.user_id == current_user.id,
                                   RoomOrder.start_time <= datetime.now(),
@@ -113,10 +109,6 @@ def get_services_by_type(type_service_id):
 
 def get_service_by_id(service_id):
     return Service.query.get(service_id)
-
-
-def get_service_list_of_order(order_id):
-    return OrderServices.query.filter(OrderServices.room_order_id == order_id).all()
 
 
 def add_service_to_bill(service_id, order_id, quantity, unit_price):

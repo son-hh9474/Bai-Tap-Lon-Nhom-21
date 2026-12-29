@@ -20,7 +20,7 @@
         <td>{{ c.id }}</td>
         <td>{{ c.service_name }}</td>
         <td>{{ "{:,}".format(c.unit_price) }}</td>
-        <td><input onblur="updateServiceQuantity('{{c.id}}', this)" type="text" class="form-control text-center w-25" value="{{ c.quantity }}"/></td>
+        <td><input onblur="updateServiceQuantity('{{c.id}}', this)" type="number" class="form-control text-center w-25" value="{{ c.quantity }}"/></td>
         <td><button onclick="deleteServiceFromCart('{{c.id}}')" class="btn btn-danger">&times;</button></td>
     </tr>
     {% endif %}
