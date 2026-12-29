@@ -1,40 +1,44 @@
+
 {% extends 'layout/base.html' %}
 
 {% block navbar %}
-<nav class="navbar navbar-expand-sm bg-primary navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="/cashier">
-            Karaoke - Thu ngân
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary border-bottom border-2">
+    <div class="container-fluid px-4">
+
+        <a class="navbar-brand fw-bold text-white d-flex align-items-center gap-2" href="/cashier">
+            <span class="bg-white rounded-2 d-inline-block" style="width: 35px; height: 35px;"></span>Trang chủ
         </a>
 
         <button class="navbar-toggler" type="button"
                 data-bs-toggle="collapse"
-                data-bs-target="#collapsibleNavbar">
+                data-bs-target="#cashierNavbar">
             <span class="navbar-toggler-icon"></span>
         </button>
 
-        <div class="collapse navbar-collapse" id="collapsibleNavbar">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item">
-                    <a class="nav-link" href="/cashier">
-                        Trang thu ngân
-                    </a>
-                </li>
+        <div class="collapse navbar-collapse" id="cashierNavbar">
+            <form action="/cashier" method="get" class="d-flex align-items-center gap-3 flex-wrap ms-lg-4">
+                <input type="date" name="date" value="{{ request.args.get('date', '') or now.strftime('%Y-%m-%d') }}" class="form-control" style="width: 220px;">
 
-                <li class="nav-item">
-                    <a class="nav-link" href="#">
-                        Quản lý hóa đơn
-                    </a>
-                </li>
-            </ul>
+                <select name="start_time" class="form-select" style="width: 215px;">
+                    <option value="">Giờ bắt đầu</option>
+                    {% for hour in range(0, 24) %}
+                    <option value="{{ hour }}">{{ hour }}:00</option>
+                    {% endfor %}
+                </select>
 
-            <span class="navbar-text text-white me-3">
-                Xin chào {{ current_user.full_name }}
-            </span>
+                <select name="end_time" class="form-select" style="width: 215px;">
+                    <option value="">Giờ kết thúc</option>
+                    {% for hour in range(0, 24) %}
+                    <option value="{{ hour }}">{{ hour }}:00</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-light text-dark fw-bold px-5">Lọc</button>
+            </form>
 
-            <a class="btn btn-outline-light" href="/logout">
-                Đăng xuất
-            </a>
+            <div class="align-items-center d-flex text-center ms-auto gap-2 p-1">
+                <p class="mb-0 text-white">Xin chào, <strong>{{ current_user.full_name }}!</strong></p>
+                <a href="/logout" class="btn btn-outline-light">Đăng xuất</a>
+            </div>
         </div>
     </div>
 </nav>

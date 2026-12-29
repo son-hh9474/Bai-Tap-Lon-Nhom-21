@@ -1,16 +1,16 @@
 from kapp.models import TypeUserEnum
 from math import ceil
-from kapp import app, dao, login, utils
-from flask import render_template, request, url_for, session, redirect, flash, abort
+from kapp import app, dao,login, utils
+from flask import render_template, request, redirect, flash, url_for, session, abort
 from flask_login import login_user, logout_user, login_required, current_user
-from datetime import date, time
+from datetime import datetime, date, time
 
-# user
-@app.route("/")
+
+@app.route("/login")
 def login_view():
     return render_template("account/login.html")
 
-@app.route("/", methods=["post"])
+@app.route("/login", methods=["post"])
 def login_process():
     email = request.form.get("email")
     password = request.form.get("password")
@@ -23,16 +23,14 @@ def login_process():
             return redirect("/admin")
         if u.user_role == TypeUserEnum.CASHIER:
             return redirect("/cashier")
-        return redirect("/customer")
+        return redirect("/")
 
     flash("Email hoặc mật khẩu không đúng!", "danger")
-    return redirect("/")
-
+    return redirect("/login")
 
 @app.route("/register")
 def register_view():
     return render_template("account/register.html")
-
 
 @app.route("/register", methods=["post"])
 def register_process():
@@ -54,9 +52,9 @@ def register_process():
         flash("Sai mã xác thực hoặc mã đã hết hạn!", "danger")
     else:
         dao.add_user(full_name=full_name, email=email, password=password)
-        utils.remove_otp(email)
+        utils.remove_otp()
         flash("Đăng ký thành công! Vui lòng đăng nhập!", "success")
-        return redirect("/")
+        return redirect("/login")
 
     return redirect("/register")
 
@@ -80,7 +78,6 @@ def send_code():
         return {"status": 200, "msg": "Đã gửi mã xác thực tới email của bạn. Vui lòng kiểm tra hộp thư! (Thư rác)"}
 
     return {"status": 500, "msg": "Không gửi được email, vui lòng kiểm tra lại địa chỉ email!"}
-
 
 @app.route("/api/register", methods=["post"])
 def register_api():
@@ -115,7 +112,7 @@ def register_api():
     except Exception as ex:
         return {"status": 500, "msg": f"Đăng ký thất bại, lý do: {str(ex)}"}
 
-    utils.remove_otp(email)
+    utils.remove_otp()
     flash("Đăng ký thành công! Vui lòng đăng nhập!", "success")
     return {"status": 200, "msg": "Đăng ký thành công!"}
 
@@ -124,13 +121,54 @@ def logout_process():
     logout_user()
     return redirect("/")
 
-
 @login.user_loader
 def get_user(user_id):
     return dao.get_user_by_id(user_id)
 
+@app.route("/cashier/bill/<int:order_id>")
+def cashier_bill_view(order_id):
 
-# customer
+    if not current_user.is_authenticated or current_user.user_role != TypeUserEnum.CASHIER:
+        return redirect("/")
+
+    order = dao.get_room_order_by_id(order_id)
+
+    if not order:
+        flash("Không tìm thấy phòng!", "danger")
+        return redirect("/cashier")
+
+    bill_data = dao.calc_bill(order)
+
+    return render_template(
+        "cashier/bill.html",
+        order=order,
+        bill_data=bill_data,
+        now = datetime.now()
+    )
+
+@app.route("/cashier/pay/<int:order_id>", methods=["POST"])
+def cashier_pay_process(order_id):
+
+    if not current_user.is_authenticated or current_user.user_role != TypeUserEnum.CASHIER:
+        return redirect("/")
+
+    order = dao.get_room_order_by_id(order_id)
+
+    if not order:
+        flash("Không tìm thấy đơn đặt phòng!", "danger")
+        return redirect("/cashier")
+
+    result = dao.create_bill(
+        order=order
+    )
+
+    if result:
+        flash("Xác nhận thanh toán thành công!", "success")
+    else:
+        flash("Đơn đặt phòng này đã được thanh toán!", "warning")
+
+    return redirect("/cashier")
+
 def pagination_url(page):
     params = request.args.to_dict()
 
@@ -146,14 +184,12 @@ def common_responses():
     }
 
 
-@app.route('/customer')
-@login_required
+@app.route('/')
 def customer_home_view():
     return render_template('customer/customer_home.html', featured_rooms=dao.get_featured_room(6))
 
 
-@app.route("/customer/booking")
-@login_required
+@app.route("/booking")
 def customer_booking_view():
     page = int(request.args.get('page', 1))
     booking_date = request.args.get('booking_date')
@@ -173,19 +209,17 @@ def customer_booking_view():
                            page=page, pages=ceil(dao.count_room() / app.config['PAGE_SIZE']))
 
 
-@app.route("/customer/booking/room/<room_id>")
-@login_required
+@app.route("/booking/room/<room_id>")
 def customer_room_view(room_id):
     return render_template("customer/customer_room.html",
                            room=dao.get_room_by_id(int(room_id)),
                            today=date.today())
 
 
-@app.route('/api/customer/booking/room/get_idle_time', methods=['post'])
-@login_required
+@app.route('/api/booking/room/get_idle_time', methods=['post'])
 def update_booking_date():
     booking_date = date.fromisoformat(request.json.get('booking_date')).strftime('%d/%m/%Y')
-    idle_time = dao.get_idle_time(request.json.get('room_id'), date.fromisoformat(request.json.get('booking_date')))
+    idle_time = dao.get_idle_time(int(request.json.get('room_id')), date.fromisoformat(request.json.get('booking_date')))
     if idle_time:
         idle_time_str = ", ".join(
             f"{i['start_time'].strftime('%H:%M')} - {i['end_time'].strftime('%H:%M')}" for i in idle_time)
@@ -197,25 +231,51 @@ def update_booking_date():
     }
 
 
-@app.route('/api/customer/booking/room/process_booking', methods=['post'])
+@app.route('/api/booking/room/process_booking', methods=['post'])
 @login_required
 def process_booking():
-    return {
-        'result_process': dao.process_booking(room_id=request.json.get('room_id'),
+    res, order_id = dao.process_booking(room_id=request.json.get('room_id'),
                                               booking_date=request.json.get('booking_date'),
                                               start_time=request.json.get('start_time'),
                                               end_time=request.json.get('end_time'),
                                               number_of_people=request.json.get('number_of_people'))
+    return {
+        'result_process': res,
+        'order_id': order_id
     }
 
+@app.route('/api/booking/room/send_booking_notification/<int:order_id>')
+def send_booking_notification(order_id):
+    order = dao.get_order_by_id(order_id)
+    email = current_user.email
+    subject = 'Đăng ký phòng hát thành công'
+    html = (f"<h4 class='mb-0'>Kính gửi Quý khách,</h4>"
+            f"<p class='mb-0'>Trước tiên, Karaoke 498 xin chân thành cảm ơn Quý khách đã quan tâm và lựa chọn tìm hiểu dịch vụ đặt phòng Karaoke của chúng tôi.</p>"
+            f"<p class='mb-0'>Chúng tôi rất vui khi có cơ hội được phục vụ và mang đến cho Quý khách những giây phút giải trí, thư giãn tuyệt vời bên gia đình, bạn bè và người thân.</p>"
+            f"<p class='mb-4'>Nếu Quý khách cần thêm thông tin về phòng hát, giá dịch vụ hoặc muốn được hỗ trợ trong quá trình đặt phòng, đội ngũ nhân viên của chúng tôi luôn sẵn sàng tư vấn và hỗ trợ.</p>"
+            f"<h4 class='mb-0'>Thông tin đặt phòng:</h4>"
+            f"<p class='mb-0'>Tên phòng: {order.room.room_code}</p>"
+            f"<p class='mb-0'>Giá thuê: {"{:,.0f}".format(order.price_per_hour)}đ / giờ</p>"
+            f"<p class='mb-0'>Khung giờ thuê: {order.start_time.strftime('%H:%M')} - {order.end_time.strftime('%H:%M')} ({order.start_time.strftime('%d/%m/%Y')})</p>"
+            f"<p class='mb-0'>Số lượng khách: {order.number_of_people}</p>"
+            f"<p class='mb-4'>Tổng giá thuê: {"{:,.0f}".format(order.price_per_hour * (order.end_time.hour - order.start_time.hour))}đ</p>"
+            f"<p class='mb-0'>Một lần nữa, xin chân thành cảm ơn sự quan tâm và tin tưởng của Quý khách. Hy vọng sẽ sớm được đón tiếp Quý khách tại quán!</p>"
+            f"<p class='mb-0'>Trân trọng,</p>"
+            f"<p class='mb-4'>Karaoke 498</p>"
+            f"<p class='mb-0'>Hotline: 0958 473 859</p>"
+            f"<p class='mb-0'>Địa chỉ: 94 Đường 15, Phường Bình Trưng, Thành phố Hồ Chí Minh</p>")
+    utils.send_email(to_email=email, subject=subject, html_body=html)
 
-@app.route('/customer/services')
-@login_required
+    return {}
+
+@app.route('/services')
 def customer_services_view():
-    return render_template('customer/customer_services.html', orders=dao.get_order_in_service())
+    if current_user.is_authenticated:
+        return render_template('customer/customer_services.html', orders=dao.get_order_in_service())
+    return render_template('account/login.html')
 
 
-@app.route('/customer/services/order/<order_id>')
+@app.route('/services/order/<order_id>')
 @login_required
 def customer_order_services_view(order_id):
     order = dao.get_order_by_id(int(order_id))
@@ -227,7 +287,8 @@ def customer_order_services_view(order_id):
     return render_template('customer/customer_services.html', orders=dao.get_order_in_service())
 
 
-@app.route('/api/customer/services/order/load_service/<type_service_id>', methods=['get'])
+@app.route('/api/services/order/load_service/<type_service_id>', methods=['get'])
+@login_required
 def load_service(type_service_id):
     res = dao.get_services_by_type(type_service_id)
 
@@ -250,7 +311,7 @@ def load_service(type_service_id):
     }
 
 
-@app.route('/customer/services/order/<order_id>/cart')
+@app.route('/services/order/<order_id>/cart')
 @login_required
 def customer_order_service_cart_view(order_id):
     order = dao.get_order_by_id(int(order_id))
@@ -263,7 +324,8 @@ def customer_order_service_cart_view(order_id):
     return render_template('customer/customer_services.html', orders=dao.get_order_in_service(), date=date, time=time)
 
 
-@app.route('/api/customer/services/order/add_service_to_cart', methods=['post'])
+@app.route('/api/services/order/add_service_to_cart', methods=['post'])
+@login_required
 def add_service_to_cart():
     service_id = int(request.json.get('service_id'))
     order_id = int(request.json.get('order_id'))
@@ -289,7 +351,8 @@ def add_service_to_cart():
     return {'status': 200}
 
 
-@app.route('/api/customer/services/order/<order_service_id>', methods=['delete'])
+@app.route('/api/services/order/<order_service_id>', methods=['delete'])
+@login_required
 def delete_service_from_cart(order_service_id):
     cart = session.get('cart')
     order_id = order_service_id.split('_')[0]
@@ -301,7 +364,8 @@ def delete_service_from_cart(order_service_id):
     return utils.count_cart(cart=cart, order_id=order_id)
 
 
-@app.route('/api/customer/services/order/<order_service_id>', methods=['put'])
+@app.route('/api/services/order/<order_service_id>', methods=['put'])
+@login_required
 def update_service_quantity(order_service_id):
     cart = session.get('cart')
     quantity = int(request.json.get('quantity'))
@@ -314,7 +378,7 @@ def update_service_quantity(order_service_id):
     return utils.count_cart(cart=cart, order_id=order_id)
 
 
-@app.route('/api/customer/services/order/confirm', methods=['post'])
+@app.route('/api/services/order/confirm', methods=['post'])
 @login_required
 def confirm_order_services():
     cart = session.get('cart')
@@ -336,11 +400,18 @@ def confirm_order_services():
         session['cart'] = cart
         return {'status': 200}
 
-# cashier
 @app.route("/cashier")
 def cashier_view():
-    return render_template("cashier/cashier.html")
 
+    if not current_user.is_authenticated or current_user.user_role != TypeUserEnum.CASHIER:
+        return redirect("/")
+
+    order_date = request.args.get("date", type=date.fromisoformat)
+    start_hour = request.args.get("start_time", type=int)
+    end_hour = request.args.get("end_time", type=int)
+
+    orders = dao.load_unpaid_orders(order_date, start_hour, end_hour)
+    return render_template("cashier/cashier.html", orders=orders, now=datetime.now())
 
 if __name__ == '__main__':
     with app.app_context():

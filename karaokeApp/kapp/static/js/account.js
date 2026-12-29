@@ -55,7 +55,7 @@ function register() {
         }
     }).then(res => res.json()).then(data => {
         if (data.status === 200) {
-            window.location.href = "/";
+            window.location.href = "/login";
         } else {
             showMessage(data.msg, "danger");
             if (data.field === "code") {

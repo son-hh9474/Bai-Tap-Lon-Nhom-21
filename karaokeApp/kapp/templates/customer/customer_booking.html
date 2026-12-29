@@ -13,7 +13,7 @@
         }
     }
 </style>
-<form method="get" action="/customer/booking" class="row booking-form justify-content-center mb-4 p-2 g-3 mx-0">
+<form method="get" action="/booking" class="row booking-form justify-content-center mb-4 p-2 g-3 mx-0">
     <div class="col-md-auto col-12 d-flex gap-2">
         <label for="booking-date" class="form-label text-nowrap align-content-center">Ngày đặt phòng:</label>
         <input type="date" class="form-control w-auto" min="{{ today }}" value="{{ today }}"
@@ -52,7 +52,7 @@
 
         <div>
             <h5>
-                <a href="/customer/booking/room/{{ r.id }}" class="text-dark">
+                <a href="/booking/room/{{ r.id }}" class="text-dark">
                     Phòng {{r.room_code}}
                 </a>
             </h5>

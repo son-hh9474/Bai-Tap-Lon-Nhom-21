@@ -17,14 +17,13 @@
 
         <div>
             <h5>
-                <a href="/customer/services/order/{{ o.id }}" class="text-dark">
+                <a href="/services/order/{{ o.id }}" class="text-dark">
                     Phòng {{o.room.room_code}}
                 </a>
             </h5>
             <p>Khung giờ thuê: {{ o.start_time.time().strftime('%H:%M') }} - {{ o.end_time.time().strftime('%H:%M') }} <strong>({{ o.start_time.date().strftime('%d/%m/%Y') }})</strong></p>
             <p>Đặt lúc: {{ o.create_order_time.strftime('%H:%M:%S %d/%m/%Y') }}</p>
         </div>
-
     </div>
 </div>
 {% endfor %}

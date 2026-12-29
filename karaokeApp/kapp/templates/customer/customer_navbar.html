@@ -10,19 +10,25 @@
         <div class="collapse navbar-collapse" id="collapsibleNavbar">
             <ul class="navbar-nav">
                 <li class="nav-item">
-                    <a class="nav-link" href="/customer">Trang chủ</a>
+                    <a class="nav-link" href="/">Trang chủ</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/customer/booking">Đặt phòng</a>
+                    <a class="nav-link" href="/booking">Đặt phòng</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/customer/services">Gọi dịch vụ đi kèm</a>
+                    <a class="nav-link" href="/services">Gọi dịch vụ đi kèm</a>
                 </li>
             </ul>
-            <div class="align-items-center text-center ms-auto gap-2 border border-2 rounded p-1">
-                <p class="mb-0 text-white"><strong>Tài khoản: {{ current_user.full_name }}</strong></p>
-                <a href="/logout" class="text-white">Đăng xuất</a>
+            {% if current_user.is_authenticated %}
+            <div class="align-items-center d-flex text-center ms-auto gap-2 p-1">
+                <p class="mb-0 text-white">Xin chào, <strong>{{ current_user.full_name }}!</strong></p>
+                <a href="/logout" class="btn btn-outline-light">Đăng xuất</a>
             </div>
+            {% else %}
+            <div class="ms-auto">
+                <a href="/login" class="btn btn-outline-light">Đăng nhập</a>
+            </div>
+            {% endif %}
         </div>
     </div>
 </nav>

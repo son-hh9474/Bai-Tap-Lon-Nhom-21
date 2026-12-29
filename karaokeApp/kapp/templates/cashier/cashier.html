@@ -1,118 +1,70 @@
-
 {% extends 'cashier/cashier_navbar.html' %}
 
 {% block title %}Trang thu ngân{% endblock %}
 
 {% block content %}
 
-<div class="container mt-4">
+{% set page_size = 6 %}
 
-    <!-- Tiêu đề -->
-    <div class="mb-4">
-        <h2 class="text-primary fw-bold">QUẢN LÝ THU NGÂN</h2>
-        <p class="text-muted">
-            Theo dõi phòng hát và quản lý thanh toán của khách hàng.
-        </p>
-    </div>
+<div class="container-fluid px-4 mt-4">
 
-    <!-- Thống kê -->
-    <div class="row g-3 mb-4">
-
-        <div class="col-md-4">
-            <div class="card bg-primary text-white shadow-sm">
-                <div class="card-body">
-                    <h5>Phòng đang hát</h5>
-                    <h2>0</h2>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card bg-success text-white shadow-sm">
-                <div class="card-body">
-                    <h5>Chờ thanh toán</h5>
-                    <h2>0</h2>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card bg-warning shadow-sm">
-                <div class="card-body">
-                    <h5>Hóa đơn hôm nay</h5>
-                    <h2>0</h2>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-    <!-- Danh sách phòng -->
-    <div class="card shadow-sm">
-
-        <div class="card-header bg-primary text-white">
-            <h5 class="mb-0">Danh sách phòng cần thanh toán</h5>
-        </div>
-
-        <div class="card-body">
-
-            <!-- Tìm kiếm -->
-            <form class="row g-2 mb-3">
-
-                <div class="col-md-4">
-                    <input type="text"
-                           class="form-control"
-                           placeholder="Nhập mã phòng...">
-                </div>
-
-                <div class="col-md-3">
-                    <select class="form-select">
-                        <option value="">Tất cả trạng thái</option>
-                        <option>Đang hát</option>
-                        <option>Chờ thanh toán</option>
-                        <option>Đã thanh toán</option>
-                    </select>
-                </div>
-
-                <div class="col-md-2">
-                    <button type="button" class="btn btn-primary w-100">
-                        Tìm kiếm
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show"
+                     role="alert">
+                    {{ message }}
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert">
                     </button>
                 </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
 
-            </form>
+    {% if orders %}
+    <div class="row g-5 mb-4">
+        {% for o in orders %}
+        <div class="col-lg-4 col-md-6 order-item {% if loop.index > page_size %}d-none{% endif %}">
+            <a href="{{ url_for('cashier_bill_view', order_id=o.id) }}"
+               class="text-decoration-none text-dark">
+                <div class="card border-2 border-dark rounded-3 overflow-hidden">
+                    <img src="{{ o.room.image }}"
+                         alt="Phòng {{ o.room.room_code }}"
+                         class="card-img-top border-bottom border-2 border-dark"
+                         style="height: 135px; object-fit: cover;">
 
-            <!-- Bảng -->
-            <div class="table-responsive">
-
-                <table class="table table-bordered table-hover text-center align-middle">
-
-                    <thead class="table-light">
-                        <tr>
-                            <th>Mã phòng</th>
-                            <th>Khách hàng</th>
-                            <th>Thời gian bắt đầu</th>
-                            <th>Thời gian kết thúc</th>
-                            <th>Trạng thái</th>
-                            <th>Thao tác</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        <tr>
-                            <td colspan="6" class="text-muted py-4">
-                                Chưa có phòng cần thanh toán.
-                            </td>
-                        </tr>
-                    </tbody>
-
-                </table>
-
-            </div>
-
+                    <div class="card-body">
+                        <p class="fw-bold">Họ tên: {{ o.user.full_name }}</p>
+                        <p class="fw-bold">Email: {{ o.user.email }}</p>
+                        <p class="fw-bold">Số người: {{ o.number_of_people }}</p>
+                        <div class="d-flex justify-content-between flex-wrap gap-2 fw-bold">
+                            <span>Giờ bắt đầu: {{ o.start_time.strftime('%H:%M') }}</span>
+                            <span>Giờ kết thúc: {{ o.end_time.strftime('%H:%M') }}</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
         </div>
+        {% endfor %}
     </div>
 
+    {% if orders|length > page_size %}
+    <div class="text-center mt-5 mb-3">
+        <button type="button" id="loadMoreBtn" class="btn btn-dark px-5 py-2" onclick="showMore({{ page_size }})">Xem thêm</button>
+    </div>
+    {% endif %}
+
+    {% else %}
+    {% if request.args.get('date') or request.args.get('start_time') or request.args.get('end_time') %}
+    <div class="alert alert-warning">Không tìm thấy phòng phù hợp điều kiện!</div>
+    {% else %}
+    <div class="alert alert-warning">Hôm nay không có phòng nào cần thanh toán!</div>
+    {% endif %}
+    {% endif %}
 </div>
+
+<script src="{{ url_for('static', filename='js/cashier.js') }}"></script>
 
 {% endblock %}

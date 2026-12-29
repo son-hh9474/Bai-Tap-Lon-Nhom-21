@@ -3,14 +3,13 @@ from hashlib import md5
 
 from flask_admin import Admin, expose, BaseView, AdminIndexView
 from flask_admin.contrib.sqla import ModelView
-from wtforms import FileField, ValidationError, StringField, Form
-from wtforms.fields.numeric import FloatField, IntegerField
+from wtforms import FileField, ValidationError, StringField
+from wtforms.fields.numeric import FloatField
 
 from kapp import app, db, dao
-from kapp.models import (Room, Service, Policy, RoomOrder, Bill, OrderServices
-, TypeUserEnum, TypeService, UnitService, Bill, OTPCode, User)
+from kapp.models import (Room, Service, Policy, RoomOrder, OrderServices, TypeUserEnum, TypeService, UnitService, Bill, User)
 from flask_login import logout_user, current_user
-from flask import render_template, redirect, request
+from flask import redirect, request
 import cloudinary.uploader
 
 class MyAdminIndexView(AdminIndexView):
@@ -235,15 +234,9 @@ class RoomOrderView(AuthenticatedView):
                                   f"khung giờ {trung_lich.start_time.time()} - {trung_lich.end_time.time()}")
 
 class BillView(AuthenticatedView):
-
     can_view_details = True
-    # form_excluded_columns = ['room_order', 'cashier', 'bill_code']
     column_list = ['id', 'paid_at', 'hour_amount', 'service_amount', 'discount_amount',
                    'vat_amount', 'discount_percent', 'vat_percent']
-    # form_overrides = {
-    #     'hour_amount': FloatField, 'service_amount': FloatField, 'discount_amount': FloatField,
-    #     'vat_amount': FloatField, 'discount_percent': FloatField, 'vat_percent': FloatField
-    # }
     column_labels = {
         'id': 'Mã HĐ',
         'paid_at': 'thanh toán',
@@ -259,10 +252,6 @@ class BillView(AuthenticatedView):
     can_delete = False
 
 class OrderSericeView(AuthenticatedView):
-
-    # form_overrides = {
-    #     'unit_price': FloatField
-    # }
     form_excluded_columns = ['unit_price', 'room_order', 'service', 'order_service_time']
     column_list = ['quantity', 'order_service_time', 'unit_price']
     column_labels = {
@@ -286,7 +275,7 @@ class UserView(AuthenticatedView):
         'is_active': 'Hoạt động',
     }
 
-    form_excluded_columns = ['otp_codes', 'room_orders', 'bills']
+    form_excluded_columns = ['room_orders', 'bills']
 
     form_extra_fields = {
         "update_password": StringField("Mật khẩu mới")

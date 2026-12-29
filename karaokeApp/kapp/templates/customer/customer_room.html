@@ -44,6 +44,7 @@
                 <div class="border border-2 border-secondary rounded p-2">
                     <h6>Đặt phòng:</h6>
                     <p class="fst-italic">Vui lòng nhập đầy đủ thông tin bên dưới để thực hiện đặt phòng.</p>
+                    {% if current_user.is_authenticated %}
                     <input type="hidden" id="room_id" value="{{room.id}}">
                     <div class="row mb-2">
                         <div class="col-md-2">
@@ -65,6 +66,7 @@
                             </div>
                         </div>
                     </div>
+                    {% endif %}
                     <div class="row mb-2">
                         <div class="col-md-2">
                             <label class="form-label">Số người:</label>
@@ -82,7 +84,7 @@
                             <label for="booking-date" class="form-label text-nowrap">Ngày đặt phòng:</label>
                         </div>
                         <div class="col-md-5">
-                            <input type="date" oninput="changeBookingDate()" class="form-control p-2"
+                            <input type="date" oninput="changeBookingDate('{{ room.id }}')" class="form-control p-2"
                                    min="{{ today.isoformat() }}" id="booking-date"/>
                         </div>
                     </div>
@@ -91,7 +93,8 @@
                             <label class="form-label text-nowrap">Khung giờ thuê:</label>
                         </div>
                         <div class="col-md-2">
-                            <select id="start_time" onchange="changeTimeSlot('{{ room.price_per_hour }}')" class="form-select p-2">
+                            <select id="start_time" onchange="changeTimeSlot('{{ room.price_per_hour }}')"
+                                    class="form-select p-2">
                                 {% for i in range(policy.time_open.hour, policy.time_close.hour) %}
                                 <option>{{ "{:02d}:00".format(i) }}</option>
                                 {% endfor %}
@@ -99,7 +102,8 @@
                         </div>
                         <div class="col-md-1 text-center">-</div>
                         <div class="col-md-2">
-                            <select id="end_time" onchange="changeTimeSlot('{{ room.price_per_hour }}')" class="form-select p-2">
+                            <select id="end_time" onchange="changeTimeSlot('{{ room.price_per_hour }}')"
+                                    class="form-select p-2">
                                 {% for i in range(policy.time_open.hour + 1, policy.time_close.hour + 1) %}
                                 <option>{{ "{:02d}:00".format(i) }}</option>
                                 {% endfor %}
@@ -115,11 +119,17 @@
                     </div>
                     <div class="row">
                         <div class="col-md-2"></div>
+                        {% if current_user.is_authenticated %}
                         <div class="col-md-2">
-                            <button type="submit" onclick="processBooking('{{room.id}}')" class="btn btn-primary">Đặt
+                            <button type="button" onclick="processBooking('{{room.id}}')" class="btn btn-primary">Đặt
                                 phòng
                             </button>
                         </div>
+                        {% else %}
+                        <div class="col-md-10">
+                            <p class="text-danger">Vui lòng <a href="/login">đăng nhập</a> để đặt phòng!</p>
+                        </div>
+                        {% endif %}
                     </div>
                 </div>
             </div>

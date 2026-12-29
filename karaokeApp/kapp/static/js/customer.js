@@ -1,9 +1,9 @@
-function changeBookingDate() {
-    fetch('/api/customer/booking/room/get_idle_time', {
+function changeBookingDate(roomId) {
+    fetch(`/api/booking/room/get_idle_time`, {
         method: 'post',
         body: JSON.stringify({
             'booking_date': document.getElementById('booking-date').value,
-            'room_id': document.getElementById('room_id').value
+            'room_id': roomId
         }),
         headers: {
             'Content-Type': 'application/json'
@@ -17,7 +17,7 @@ function changeBookingDate() {
 }
 
 function processBooking(roomId) {
-    fetch('/api/customer/booking/room/process_booking', {
+    fetch('/api/booking/room/process_booking', {
         method: 'post',
         body: JSON.stringify({
             'number_of_people': document.getElementById('number-of-people').value,
@@ -33,7 +33,10 @@ function processBooking(roomId) {
         console.info(document.getElementById('booking-date').value)
         if (data.result_process === true) {
             alert("Bạn đã đặt phòng thành công!")
-            window.location.href = '/customer/booking'
+            window.location.href = '/booking'
+            fetch(`/api/booking/room/send_booking_notification/${data.order_id}`, {
+                method: 'get'
+            }).then(res => res.json())
         } else {
             alert("Thông tin nhập không hợp lệ, vui lòng thử lại!")
         }
@@ -53,7 +56,6 @@ function changeTimeSlot(pricePerHour) {
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    // Lắng nghe sự kiện chuyển tab
     document.querySelectorAll('a[data-bs-toggle="tab"]')
         .forEach(tab => {
 
@@ -66,7 +68,6 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
 
-    // Tải dữ liệu tab đầu tiên
     const firstTab = document.querySelector(
         'a[data-bs-toggle="tab"].active'
     );
@@ -79,7 +80,7 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 function loadService(typeServiceId, orderId) {
-    fetch(`/api/customer/services/order/load_service/${typeServiceId}`, {
+    fetch(`/api/services/order/load_service/${typeServiceId}`, {
         method: 'get'
     }).then(res => res.json()).then(data => {
         const services = data.services;
@@ -140,7 +141,7 @@ function addServiceToCart(serviceId, orderId) {
         alert("Số lượng không hợp lệ!")
         return
     }
-    fetch('/api/customer/services/order/add_service_to_cart', {
+    fetch('/api/services/order/add_service_to_cart', {
         method: 'post',
         body: JSON.stringify({
             'service_id': serviceId,
@@ -176,7 +177,7 @@ function updateServiceQuantity(id, obj) {
         quantity = obj.value = 1
     }
 
-    fetch(`/api/customer/services/order/${id}`, {
+    fetch(`/api/services/order/${id}`, {
         method: 'put',
         body: JSON.stringify({
             'quantity': quantity
@@ -190,7 +191,7 @@ function updateServiceQuantity(id, obj) {
 }
 
 function deleteServiceFromCart(id) {
-    fetch(`/api/customer/services/order/${id}`, {
+    fetch(`/api/services/order/${id}`, {
         method: 'delete'
     }).then(res => res.json()).then(data => {
         let e = document.getElementById(`cart${id}`)
@@ -201,7 +202,7 @@ function deleteServiceFromCart(id) {
 
 function confirmOrderService() {
     if (confirm("Quý khách chắc chắn gọi những món này không?") === true) {
-        fetch('/api/customer/services/order/confirm', {
+        fetch('/api/services/order/confirm', {
             method: 'post',
             body: JSON.stringify({
                 'order_id': document.getElementById("order_id").value

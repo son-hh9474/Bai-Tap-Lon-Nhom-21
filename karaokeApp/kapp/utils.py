@@ -10,7 +10,7 @@ from email.utils import formataddr
 from kapp import app
 from datetime import datetime, timedelta
 
-#email
+
 def send_email(to_email, subject, html_body):
     msg = MIMEMultipart()
     msg["From"] = formataddr(("HỆ THỐNG ĐẶT PHÒNG KARAOKE", app.config["MAIL_SENDER"]))
@@ -23,16 +23,17 @@ def send_email(to_email, subject, html_body):
             server.starttls()
             server.login(app.config["MAIL_SENDER"], app.config["MAIL_PASSWORD"])
             server.send_message(msg)
-        print(f"Đã gửi mã xác thưc ")
         return True
     except Exception as e:
         print("Lỗi gửi email:", e)
         return False
 
+
 def _hash_code(email, code):
     key = app.secret_key.encode("utf-8")
     message = f"{email}:{code}".encode("utf-8")
     return hmac.new(key, message, hashlib.sha256).hexdigest()
+
 
 def create_otp(email):
     code = str(secrets.randbelow(900000) + 100000)
@@ -42,6 +43,7 @@ def create_otp(email):
         "expire_at": (datetime.now() + timedelta(minutes=5)).timestamp()
     }
     return code
+
 
 def verify_otp(email, code):
     info = session.get("otp")
@@ -54,14 +56,15 @@ def verify_otp(email, code):
 
     return hmac.compare_digest(info["hash"], _hash_code(email, code.strip()))
 
-def remove_otp(email):
+
+def remove_otp():
     session.pop("otp", None)
 
-# kiểm tra dữ liệu
 
 def is_name_valid(value):
     name = (value or "").strip()
     return 6 <= len(name) <= 50 and all(ch.isalpha() or ch == ' ' for ch in name) and not re.search(' {2,}', name)
+
 
 def is_password_valid(value):
     password = value or ""
@@ -70,7 +73,7 @@ def is_password_valid(value):
             and any(ch.isupper() for ch in password)
             and any(not ch.isalnum() and not ch.isspace() for ch in password))
 
-# customer
+
 def count_cart(cart, order_id):
     total_amount, total_quantity = 0, 0
 
@@ -84,8 +87,3 @@ def count_cart(cart, order_id):
         'total_amount': total_amount,
         'total_quantity': total_quantity
     }
-
-# cashier
-
-
-#manager

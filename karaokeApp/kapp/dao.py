@@ -1,23 +1,24 @@
 import hashlib
 from datetime import datetime, timedelta, date, time
-
 from flask_login import current_user
-
 from kapp import app, db
 from kapp.models import Room, RoomOrder, Policy, Bill, User, TypeUserEnum, Service, TypeService, OrderServices
 from sqlalchemy import text, func, desc
 
-# user
+
 def get_user_by_id(user_id):
     return db.session.get(User, int(user_id))
+
 
 def authenticate(email, password):
     password = str(hashlib.md5(password.encode('utf-8')).hexdigest())
 
     return User.query.filter(User.email == email.strip(), User.password == password).first()
 
+
 def check_existing_email(email):
     return User.query.filter(User.email == email.strip()).first()
+
 
 def add_user(full_name, email, password):
     password = str(hashlib.md5(password.encode('utf-8')).hexdigest())
@@ -27,7 +28,7 @@ def add_user(full_name, email, password):
     db.session.add(u)
     db.session.commit()
 
-# customer
+
 def check_time_slot_input(booking_date, start_time, end_time):
     if start_time >= end_time:
         return False
@@ -190,13 +191,105 @@ def process_booking(room_id, number_of_people, booking_date, start_time, end_tim
                 end_time=datetime.combine(booking_date, end_time))
             db.session.add(order)
             db.session.commit()
-            return True
-    return False
-
-# cashier
+            return True, order.id
+    return False, -1
 
 
-#manager
+def load_unpaid_orders(order_date=None, start_hour=None, end_hour=None):
+    if not order_date:
+        order_date = date.today()
+
+    day_start = datetime.combine(order_date, datetime.min.time())
+
+    if start_hour is None:
+        window_start = day_start
+    else:
+        window_start = day_start + timedelta(hours=start_hour)
+
+    if end_hour is None:
+        window_end = day_start + timedelta(hours=23, minutes=59, seconds=59)
+    else:
+        window_end = day_start + timedelta(hours=end_hour)
+
+    return (RoomOrder.query
+            .outerjoin(Bill, Bill.room_order_id == RoomOrder.id)
+            .filter(Bill.id.is_(None),
+                    RoomOrder.start_time >= window_start,
+                    RoomOrder.end_time <= window_end)
+            .order_by(RoomOrder.start_time)
+            .all())
+
+def get_room_order_by_id(order_id):
+    return RoomOrder.query.get(int(order_id))
+
+def calc_bill(order):
+    hours = (order.end_time - order.start_time).total_seconds() / 3600
+    hour_amount = hours * order.price_per_hour
+
+    policy = get_policy()
+    service_amount = sum(item.quantity * item.unit_price for item in order.order_services)
+
+    monthly_bills = count_monthly_paid_bills(
+        order.user_id,
+        order.start_time
+    )
+
+    discount_percent = policy.discount_percent if monthly_bills + 1 >= policy.number_orders_for_discount else 0
+
+    vat_percent = policy.vat_percent if policy else 0
+
+    discount_amount = (hour_amount + service_amount) * discount_percent / 100
+    vat_amount = (hour_amount + service_amount - discount_amount) * vat_percent / 100
+    total_amount = hour_amount + service_amount - discount_amount + vat_amount
+
+    return {
+        "hour_amount": hour_amount,
+        "service_amount": service_amount,
+        "discount_percent": discount_percent,
+        "discount_amount": discount_amount,
+        "vat_percent": vat_percent,
+        "vat_amount": vat_amount,
+        "total_amount": total_amount,
+    }
+
+def create_bill(order):
+    existing_bill = Bill.query.filter_by(
+        room_order_id=order.id
+    ).first()
+
+    if existing_bill:
+        return False
+
+    bill_data = calc_bill(order)
+
+    bill = Bill(
+        paid_at=datetime.now(),
+        hour_amount=bill_data["hour_amount"],
+        service_amount=bill_data["service_amount"],
+        discount_amount=bill_data["discount_amount"],
+        vat_amount=bill_data["vat_amount"],
+        discount_percent=bill_data["discount_percent"],
+        vat_percent=bill_data["vat_percent"],
+        room_order_id=order.id,
+        cashier_id=current_user.id
+    )
+
+    db.session.add(bill)
+    db.session.commit()
+
+    return True
+
+def count_monthly_paid_bills(user_id, order_time):
+    return (Bill.query
+            .join(RoomOrder, Bill.room_order_id == RoomOrder.id)
+            .filter(
+                RoomOrder.user_id == user_id,
+                func.month(Bill.paid_at) == order_time.month,
+                func.year(Bill.paid_at) == order_time.year
+            )
+            .count())
+
+
 def check_room_time_conflict(room_id, start_time, end_time, exclude_order_id=None):
     query = RoomOrder.query.filter(
         room_id == RoomOrder.room_id,
@@ -208,6 +301,7 @@ def check_room_time_conflict(room_id, start_time, end_time, exclude_order_id=Non
         query = query.filter(RoomOrder.id != exclude_order_id)
 
     return query.first()
+
 
 def get_report_by_room(from_date, to_date):
     start = datetime.combine(from_date, datetime.min.time())
@@ -254,8 +348,8 @@ def get_report_by_room(from_date, to_date):
     )
     return query.all()
 
-def get_revenue_month(year):
 
+def get_revenue_month(year):
     total = func.coalesce(
         func.sum(Bill.hour_amount + Bill.service_amount + Bill.vat_amount - Bill.discount_amount), 0
     )
@@ -268,8 +362,10 @@ def get_revenue_month(year):
         func.extract("month", Bill.paid_at)
     ).all()
 
+
 def count_customer():
     return User.query.filter(User.user_role == TypeUserEnum.CUSTOMER).count()
+
 
 if __name__ == '__main__':
     with app.app_context():
